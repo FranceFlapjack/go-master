@@ -10,6 +10,7 @@ import { setActiveViewer } from './sgf-viewer.js'
 import { mountFamily } from './family.js'
 import { mountWelcome } from './welcome.js'
 import { mountPixelGo } from './pixel-go.js'
+import { mountStory } from './story.js'
 import { mascot, catHeadHTML } from './mascot.js'
 
 const $ = s => document.querySelector(s)
@@ -30,6 +31,19 @@ async function boot() {
   paintMute(); mute.addEventListener('click', () => { sound.toggle(); paintMute() })
   review.ensureSeeded()   // everything solved before the review existed joins the ladder, spread over two weeks
   mountFamily('go')
+  // The logo replays the whole welcome: the curtain, then the story from its top as you scroll on (#/welcome does both).
+  // The series bubble still opens on hover. Caught on the way down, at .brand, so family.js's own click on the logo
+  // (which toggles the bubble) never runs; family.js stays as shared. Same wiring as Chess Master (2026-10-27).
+  document.querySelectorAll('.brand').forEach(brand => {
+    const logo = brand.querySelector('.logo-btn')
+    logo.setAttribute('aria-label', 'Go Master: replay the welcome'); logo.removeAttribute('aria-haspopup')
+    brand.addEventListener('click', e => { if (logo.contains(e.target)) { e.stopPropagation(); location.hash = '#/welcome' } }, true)
+    // the name goes to the course cards (#/course); clicked while already there, it scrolls back to them
+    brand.querySelector('.brand-text').addEventListener('click', e => {
+      if (location.hash !== '#/course') return
+      e.preventDefault(); toggleSidebar(false); $('#course')?.scrollIntoView({ behavior: 'smooth' })
+    })
+  })
   // the cat's own switch, beside the sound: hints and tips go inline when it is off
   const cat = $('#cat')
   cat.innerHTML = catHeadHTML(20)
@@ -59,7 +73,7 @@ function renderSidebar() {
   const playLink = `<a class="nav-play${location.hash.startsWith('#/play') ? ' current' : ''}" href="#/play"><span class="num">▶</span><span class="name">Play</span></a>`
   const n = review.count()
   const reviewLink = `<a class="nav-play${location.hash.startsWith('#/review') ? ' current' : ''}" href="#/review"><span class="num">↻</span><span class="name">Review</span>${n ? `<span class="nav-badge">${n}</span>` : ''}</a>`
-  nav.innerHTML = playLink + reviewLink + visibleTracks().map((t, i) => {
+  nav.innerHTML = '<div class="nav-label">Tools</div>' + playLink + reviewLink + '<div class="nav-label">Learn</div>' + visibleTracks().map((t, i) => {
     const ready = t.lessons.filter(l => l.ready)
     const done = ready.filter(l => progress.isLessonDone(lessonId(t.id, l.slug))).length
     const pct = ready.length ? Math.round(100 * done / ready.length) : 0
@@ -95,6 +109,7 @@ async function route() {
   const hash = location.hash || '#/'
   const main = $('#main')
   toggleSidebar(false)
+  document.documentElement.classList.remove('immersive')
   if (unmountPage) { unmountPage(); unmountPage = null }
   setActiveViewer(null) // the previous page's game viewer must not keep the arrow keys
   mascot.hide()         // a hint belongs to the page it was given on
@@ -105,39 +120,86 @@ async function route() {
   if (hash.startsWith('#/play')) { document.title = 'Play · Go Master'; unmountPage = mountPlay(main); window.scrollTo({ top: 0 }); return }
   if (hash.startsWith('#/review')) { document.title = 'Review · Go Master'; unmountPage = mountReview(main); window.scrollTo({ top: 0 }); renderSidebar(); return }
   showHome(main)
+  if (hash === '#/course') $('#course').scrollIntoView()   // the name in the top bar lands on the cards, past the story
+  else window.scrollTo({ top: 0 })                         // the home (and the welcome) start at the top of the story
+}
+
+// A card that turns over (css .flip-card): a kaya square with the track's shape in stones and the title on the front,
+// the description on the back. Text arrives escaped.
+const flipCard = ({ href, label, motif, title, blurb, meta = '', go }) => `<a class="flip-card" href="${href}"><div class="flip">
+  <div class="face front"><span class="eyebrow">${label}</span>${drawMotif(motif)}<h3>${title}</h3></div>
+  <div class="face back"><b aria-hidden="true">${title}</b><p>${blurb}</p>${meta ? `<span class="meta">${meta}</span>` : ''}<span class="go">${go} →</span></div>
+</div></a>`
+
+// Each card's shape, on a 5×5 corner of a board (x, y from the top left; `edge`: the sides that are the board's edge).
+// Decoration, not positions: nothing here is a claim about the game.
+const MOTIF = {
+  'first-steps': { b: '2,2', lib: '2,1 1,2 3,2 2,3' },                                          // one stone, four liberties
+  capturing: { b: '1,0 0,1 2,1 0,2 3,2 1,3 3,3', w: '1,1 1,2 2,2 2,3' },                      // a ladder's staircase
+  'life-and-death': { edge: 'b', b: '0,3 1,3 2,3 3,3 4,3 0,4 2,4 4,4', w: '0,2 1,2 2,2 3,2 4,2' },   // two eyes on the edge
+  opening: { edge: 'tr', star: '1,3', b: '1,3' },                                                // the star point of a corner
+  joseki: { edge: 'tr', w: '1,3', b: '2,2' },                                                    // the 3-3 under the 4-4
+  strategy: { b: '1,0 1,1 1,2 1,3 1,4', arrow: 'M2.1 2H4.2M3.6 1.4L4.2 2L3.6 2.6' },            // a wall, and which way it faces
+  endgame: { edge: 'b', b: '0,3 1,3 2,3 3,4', w: '0,2 1,2 2,2 3,3 4,3' },                       // a hane on the first line
+  games: { b: '1,1 2,1 3,2 1,3', w: '2,2 1,2 3,1 2,3 3,3' },                                    // the middle of a game
+  play: { b: '1,2', w: '3,2' },
+  review: { b: '2,2', arrow: 'M3.35 2A1.35 1.35 0 1 1 2.675 .83M2.18 .89L2.675 .83L2.48 .37' },
+}
+function drawMotif(id) {
+  const m = MOTIF[id] || MOTIF.play, e = m.edge || '', at = s => (s || '').split(' ').filter(Boolean).map(p => p.split(',').map(Number))
+  let d = ''
+  for (let k = 0; k < 5; k++) {
+    d += `<path class="ln${(k === 0 && e.includes('l')) || (k === 4 && e.includes('r')) ? ' edge' : ''}" d="M${k} ${e.includes('t') ? 0 : -.5}V${e.includes('b') ? 4 : 4.5}"/>`
+    d += `<path class="ln${(k === 0 && e.includes('t')) || (k === 4 && e.includes('b')) ? ' edge' : ''}" d="M${e.includes('l') ? 0 : -.5} ${k}H${e.includes('r') ? 4 : 4.5}"/>`
+  }
+  d += at(m.star).map(([x, y]) => `<circle class="star" cx="${x}" cy="${y}" r=".1"/>`).join('')
+  d += at(m.lib).map(([x, y]) => `<circle class="lib" cx="${x}" cy="${y}" r=".13"/>`).join('')
+  d += at(m.b).map(([x, y]) => `<circle class="b" cx="${x}" cy="${y}" r=".46"/>`).join('')
+  d += at(m.w).map(([x, y]) => `<circle class="w" cx="${x}" cy="${y}" r=".46"/>`).join('')
+  if (m.arrow) d += `<path class="arrow" d="${m.arrow}"/>`
+  return `<svg class="flip-motif" viewBox="-.6 -.6 5.2 5.2" aria-hidden="true">${d}</svg>`
 }
 
 function showHome(main) {
   document.title = 'Go Master'
+  document.documentElement.classList.add('immersive')   // the story gets the whole screen; the sidebar waits behind the menu
   const lessons = allLessons()
   const last = progress.state.lastLesson && lessons.find(l => lessonId(l.track, l.slug) === progress.state.lastLesson)
   const next = lessons.find(l => l.ready && !progress.isLessonDone(lessonId(l.track, l.slug)))
   const cont = last && !progress.isLessonDone(progress.state.lastLesson) ? last : next
+  // a returning reader continues; a new one picks a door by what they already know
+  const cta = last && cont === last
+    ? { href: `#/lesson/${cont.track}/${cont.slug}`, label: `Continue: ${esc(cont.title)}`, today: 'Pick up where you left off', secondary: { href: '#/play', label: 'Play a game' } }
+    : { href: '#/lesson/first-steps/the-board-and-the-stones', label: 'New to Go? Start here', today: 'Your first lesson takes five minutes', secondary: { href: '#/lesson/capturing/the-ladder', label: 'I know the rules' } }
+  const due = review.count()
   main.innerHTML = `
-    <div class="page">
-      <section class="hero">
-        <span class="eyebrow">A course, not a feed</span>
-        <h1>“Becoming one stone stronger is the supreme enjoyment.”</h1>
-        <div class="hero-cite">Go Seigen, <cite>A Way of Play for the 21st Century</cite> (2008), as quoted on <a href="https://en.wikiquote.org/wiki/Go_(game)">Wikiquote</a></div>
-        <p>Every lesson is built on a real game or a real book, with the board right there in the text so you can play through it and then try it yourself. Start on the small board; the rules fit on one page, the game does not.</p>
-      </section>
-      ${review.count() ? `<div class="card continue"><div><span class="eyebrow">Review</span><h3>${review.count()} problem${review.count() === 1 ? '' : 's'} to review</h3><div class="small">Problems you have solved before, back on a ladder: right, and it returns later; wrong, and it returns tomorrow.</div></div><a class="btn" href="#/review">Review</a></div>` : ''}
-      <div class="card continue play-card"><div><span class="eyebrow">Play</span><h3>Play a game</h3><div class="small">Two players on one screen on 9×9, 13×13 or 19×19, or a weak computer opponent on 9×9. Area scoring, with the count at the end.</div></div><a class="btn" href="#/play">Play</a></div>
+    <div id="story"></div>
+    <div class="page home-course" id="course">
+      <h2>The course</h2>
       ${cont ? `<div class="card continue"><div><span class="eyebrow">${last && cont === last ? 'Continue' : 'Start here'}</span><h3>${esc(cont.title)}</h3><div class="small">${esc(cont.trackTitle)}</div></div><a class="btn primary" href="#/lesson/${cont.track}/${cont.slug}">Open lesson</a></div>` : ''}
       <div class="track-grid">
         ${visibleTracks().map((t, i) => {
           const ready = t.lessons.filter(l => l.ready).length
           const done = t.lessons.filter(l => progress.isLessonDone(lessonId(t.id, l.slug))).length
           const first = t.lessons.find(l => l.ready)
-          return `<a class="card track-card" href="${first ? `#/lesson/${t.id}/${first.slug}` : '#/'}"><span class="eyebrow">Track ${t.beginner ? 0 : i + (progress.beginner ? 0 : 1)}</span><h3>${esc(t.title)}</h3><p>${esc(t.blurb || '')}</p><span class="meta">${t.lessons.length} lessons · ${ready} ready${done ? ` · ${done} done` : ''}</span></a>`
+          const n = t.beginner ? 0 : i + (progress.beginner ? 0 : 1)
+          return flipCard({ href: first ? `#/lesson/${t.id}/${first.slug}` : '#/', label: `Track ${n}`, motif: t.id, title: esc(t.title), blurb: esc(t.blurb || ''),
+            meta: `${t.lessons.length} lessons · ${ready} ready${done ? ` · ${done} done` : ''}`, go: done === t.lessons.length ? 'Review' : done ? 'Continue' : 'Start' })
         }).join('')}
       </div>
       <div class="switch-row">
         <button class="switch" id="beginner" role="switch" aria-checked="${progress.beginner}" aria-label="Show the beginner track"></button>
         <span>New to Go? Show the <em>First steps</em> track (the board, liberties, capture, two eyes, counting).</span>
       </div>
+      <h2>Tools</h2>
+      <div class="tool-row">
+        ${flipCard({ href: '#/play', label: 'Play', motif: 'play', title: 'Play a game', blurb: 'Two players on one screen on 9×9, 13×13 or 19×19, or a weak computer opponent on 9×9. Area scoring, with the count at the end.', go: 'Play' })}
+        ${flipCard({ href: '#/review', label: due ? `Review · ${due} due` : 'Review', motif: 'review', title: 'Daily review', blurb: 'Problems you have solved before, back on a ladder: right, and it returns later; wrong, and it returns tomorrow.', meta: due ? `${due} problem${due === 1 ? '' : 's'} to review today` : 'Nothing due today', go: 'Open' })}
+      </div>
     </div>`
-  $('#beginner').addEventListener('click', () => { progress.beginner = !progress.beginner; showHome(main); renderSidebar() })
+  const stopStory = mountStory(main.querySelector('#story'), { cta })
+  unmountPage = stopStory   // the story's boards and loops stop when the page changes
+  $('#beginner').addEventListener('click', () => { progress.beginner = !progress.beginner; stopStory(); showHome(main); renderSidebar(); main.querySelector('#course').scrollIntoView() })
 }
 
 async function showLesson(main, track, slug) {

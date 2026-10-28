@@ -13,7 +13,7 @@ body {
 a { color: inherit; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 h1, h2, h3, h4 { margin: 0; line-height: 1.25; }
-h1 { font-size: var(--fs-4); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+h1 { font-size: var(--fs-title); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }   /* the home's display style, one step down (was small caps, 2026-10-28) */
 h2 { font-size: var(--fs-0); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin-top: var(--s-7); margin-bottom: var(--s-3); }
 h3 { font-size: var(--fs-2); font-weight: 600; margin-top: var(--s-6); margin-bottom: var(--s-2); }
 p { margin: 0 0 var(--s-4); }
@@ -36,7 +36,7 @@ button { font: inherit; color: inherit; }
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
   padding: 6px 14px; border: 1px solid var(--line-2); background: transparent; color: var(--ink);
-  cursor: pointer; transition: border-color 150ms, background 150ms;
+  cursor: pointer; transition: border-color 150ms, background 150ms; text-decoration: none;   /* an <a class="btn"> is a button, not a link */
 }
 .btn:hover { border-color: var(--accent); color: var(--accent); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); padding: 8px 22px; font-size: 12px; letter-spacing: 0.1em; }
@@ -137,7 +137,7 @@ button { font: inherit; color: inherit; }
 .sidebar-footer { padding: var(--s-4) var(--s-5) var(--s-5); border-top: 1px solid var(--line); }
 .sidebar-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-3); }
 
-.main { padding: var(--s-8) var(--s-7); min-width: 0; }
+.main { padding: var(--main-pad-y) var(--main-pad-x); min-width: 0; }
 .page { max-width: var(--page-w); margin: 0; }
 .prose { max-width: var(--measure); }
 /* lesson body: text keeps the reading measure, boards and game viewers may use the full page width; everything centred */
@@ -150,18 +150,52 @@ button { font: inherit; color: inherit; }
 .hero { max-width: var(--measure); margin: 0 0 var(--s-7); }
 .hero h1 { margin: var(--s-3) 0 var(--s-4); }
 .hero p { font-size: var(--fs-2); color: var(--ink-2); }
-.hero-cite { font-size: 11px; letter-spacing: 0.06em; color: var(--ink-3); margin: calc(-1 * var(--s-3)) 0 var(--s-4); }
-.hero-cite cite { font-style: italic; }
-.hero-cite a { color: inherit; }
 .card { border: 1px solid var(--line); padding: var(--s-5); background: var(--surface); }
 .continue { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-6); }
 .continue h3 { margin: var(--s-1) 0 0; }
-.track-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s-4); }
-.track-card { text-decoration: none; display: flex; flex-direction: column; gap: var(--s-2); min-height: 140px; transition: border-color 150ms; }
-.track-card:hover { border-color: var(--accent); }
-.track-card h3 { margin: 0; }
-.track-card p { color: var(--ink-2); font-size: var(--fs-1); margin: 0; flex: 1; }
-.track-card .meta { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.nav-label { font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); padding: var(--s-4) var(--s-2) var(--s-2); }
+.nav-label:first-child { padding-top: 0; }
+@media (max-width: 760px) { .continue { flex-direction: column; align-items: stretch; } }   /* phones: the button under the title, full width */
+/* flip cards (the tracks and the tools, flipCard() in js/app.js): the front is a kaya square with the track's shape
+   in stones; on hover (or keyboard focus) the card turns over to its description. Rows are three wide and alternate
+   squares are a shade darker (one wide on phones). The link itself never moves, so the pointer cannot fall off mid-turn. */
+.track-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }   /* the same gap as the tools, so their columns line up */
+@media (max-width: 760px) { .track-grid { grid-template-columns: minmax(0, 1fr); } }
+.flip-card, .flip-card:hover { display: grid; text-decoration: none; color: var(--ink); perspective: 1600px; }
+.flip-card .flip { display: grid; transform-style: preserve-3d; transition: transform .85s cubic-bezier(.45, .05, .2, 1); will-change: transform; }   /* a slow start and a soft landing, on its own layer so it never stutters */
+.flip-card .face { grid-area: 1 / 1; display: flex; flex-direction: column; gap: var(--s-2); min-height: 236px; padding: var(--s-5); box-sizing: border-box; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.flip-card .front { background: var(--flip-wood); }
+.track-grid > :nth-child(even) .front, .tool-row > :nth-child(even) .front { background: var(--flip-wood-2); }
+.flip-card .front .eyebrow { color: var(--gb-line); }
+.flip-motif { display: block; width: 116px; height: 116px; margin: auto; overflow: visible; }
+.flip-motif .ln { stroke: var(--gb-line); stroke-width: .045; fill: none; }
+.flip-motif .edge { stroke-width: .09; }
+.flip-motif .star { fill: var(--gb-line); }
+.flip-motif .lib { fill: var(--accent); }
+.flip-motif .b { fill: var(--stone-black); }
+.flip-motif .w { fill: var(--stone-white); stroke: var(--stone-white-edge); stroke-width: .03; }
+.flip-motif .b, .flip-motif .w { filter: drop-shadow(0 .06px .06px var(--stone-shadow)); }
+.flip-motif .arrow { stroke: var(--accent); stroke-width: .12; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.flip-card .front h3 { margin: 0; font-size: var(--fs-4); font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
+.flip-card .back { transform: rotateY(180deg); background: var(--accent); color: var(--accent-ink); }
+.flip-card .back b { font-size: var(--fs-3); font-weight: 800; letter-spacing: -0.01em; }
+.flip-card .back p { margin: 0; flex: 1; font-size: var(--fs-2); line-height: 1.5; opacity: .9; }
+.flip-card .back .meta { font-size: var(--fs-label); letter-spacing: 0.1em; text-transform: uppercase; opacity: .75; }
+.flip-card .back .go { font-weight: 700; letter-spacing: 0.04em; }
+.flip-card:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+@media (hover: hover) {
+  .flip-card:hover .flip, .flip-card:focus-visible .flip { transform: rotateY(180deg); transition-delay: 60ms; }   /* the short delay: a pointer passing over does not set off a row of turns */
+}
+@media (hover: none) {   /* touch: nothing turns over; a short square (title beside the shape) with the description under it */
+  .flip-card .face { grid-area: auto; min-height: 0; padding: var(--s-4) var(--s-5); }
+  .flip-card .front { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-4); align-items: center; }
+  .flip-card .front .eyebrow { grid-area: 1 / 1; align-self: end; }
+  .flip-card .front h3 { grid-area: 2 / 1; align-self: start; }
+  .flip-motif { grid-area: 1 / 2 / 3 / 3; width: 76px; height: 76px; margin: 0; }
+  .flip-card .back { transform: none; }
+  .flip-card .back b { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .flip-card .flip { transition: none; } }
 .switch-row { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-6) 0 var(--s-4); font-size: var(--fs-1); color: var(--ink-2); }
 .switch { position: relative; width: 34px; height: 18px; border-radius: 9px; background: var(--line-2); border: 0; cursor: pointer; padding: 0; transition: background 150ms; }
 .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 150ms; }
@@ -346,7 +380,7 @@ svg.goban { display: block; width: 100%; height: 100%; user-select: none; -webki
 .seg-wrap { flex-wrap: wrap; row-gap: 4px; }
 .opp-note:empty { display: none; }
 .opp-note { max-width: 34em; }
-.seg .btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.seg .btn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .play .status { min-height: 1.6em; font-size: var(--fs-1); color: var(--ink-2); }
 .play .status.good { color: var(--good); font-weight: 600; }
 .play .status.bad { color: var(--bad); }
@@ -382,8 +416,8 @@ svg.goban { display: block; width: 100%; height: 100%; user-select: none; -webki
   .scrim.open { display: block; }
   .topbar { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 10; }
   .topbar .brand { padding: 0; }
-  .main { padding: var(--s-5) var(--s-4) var(--s-8); }
-  h1 { font-size: var(--fs-3); }
+  :root { --main-pad-y: var(--s-5); --main-pad-x: var(--s-4); }
+  .main { padding-bottom: var(--s-8); }
 
   /* phones: thumbs, not pointers — taller buttons, and the words above the board so that feedback is visible while tapping */
   .btn, .icon-btn { min-height: 40px; }
@@ -535,3 +569,103 @@ svg.goban { display: block; width: 100%; height: 100%; user-select: none; -webki
 .wl-pixel-stones .w { fill: var(--wl-ink); opacity: .5; }
 .wl-pixel-stones .wh { fill: var(--wl-ink); opacity: .25; }
 .wl-pixel-cursor { fill: var(--wl-ink); opacity: .9; }
+
+/* ---------- design system additions (2026-10-28, the same pass as Chess Master's of 2026-10-27) ---------- */
+/* touch screens: every control at least --tap square (desktop keeps its finer sizes) */
+@media (pointer: coarse) {
+  .btn, .icon-btn, .seg .btn, .track-head, .lesson-link, .nav-play { min-height: var(--tap); }
+  .icon-btn { min-width: var(--tap); }
+}
+
+/* heatmap (js/heatmap.js): a chart of the points, not a board */
+svg.heat { display: block; width: 100%; height: auto; }
+.heat-sq { fill: color-mix(in srgb, var(--heat-hot) calc(var(--v) * 100%), var(--heat-cold)); }
+.heat-num { font-size: .34px; font-weight: 700; fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-family: var(--font-sans); }
+.heat-coord { font-size: .3px; fill: var(--ink-3); text-anchor: middle; dominant-baseline: central; font-family: var(--font-sans); }
+
+/* home: the course under the story */
+.home-course > h2 { font-size: var(--fs-5); font-weight: 800; letter-spacing: -0.01em; text-transform: none; color: var(--ink); margin: var(--s-7) 0 var(--s-4); }
+.home-course > h2:first-child { margin-top: 0; }
+.tool-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); margin: var(--s-4) 0 var(--s-6); }
+@media (max-width: 760px) { .tool-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- the story (js/story.js): the home's dark entry. It re-points the ordinary tokens, so the
+   buttons, boards and heatmaps inside need no styles of their own. Every class is story-prefixed. */
+.story {
+  --bg: var(--story-bg); --surface: var(--story-bg); --ink: var(--story-ink); --ink-2: var(--story-dim); --ink-3: rgba(246, 241, 231, .55);
+  --line: var(--story-line); --line-2: rgba(246, 241, 231, .32);
+  --accent: var(--story-ink); --accent-ink: var(--story-bg); --accent-deep: #ffffff;
+  --heat-cold: rgba(246, 241, 231, .07);
+  background: var(--bg); color: var(--ink);
+  margin: calc(-1 * var(--main-pad-y)) calc(-1 * var(--main-pad-x)) var(--s-7);
+}
+.story a { color: var(--ink); }
+.story-scene { min-height: 88vh; padding: 10vh max(var(--main-pad-x), calc((100% - var(--home-w)) / 2)); display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
+.story-scene + .story-scene { border-top: 1px solid var(--line); }
+.story-split, .story-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 5vw; align-items: center; }
+@media (max-width: 900px) { .story-split, .story-hero { grid-template-columns: minmax(0, 1fr); } }
+.story-scene > * { opacity: 0; transform: translateY(22px); transition: opacity .9s ease, transform .9s cubic-bezier(.2, .8, .2, 1); }
+.story-scene.story-in > * { opacity: 1; transform: none; }
+.story-in > :nth-child(2) { transition-delay: .1s; } .story-in > :nth-child(3) { transition-delay: .2s; } .story-in > :nth-child(4) { transition-delay: .3s; }
+.story-kicker { font-size: var(--fs-label); font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 var(--s-4); }
+.story-title, .story-h { font-weight: var(--fw-display); letter-spacing: var(--track-display); line-height: var(--lh-display); text-transform: none; color: var(--ink); margin: 0 0 var(--s-5); }
+.story-title { font-size: clamp(40px, 5.2vw, 84px); }   /* shares the row with the board */
+.story-h { font-size: var(--fs-display-2); max-width: 15ch; }
+.story-title em, .story-h em, .story-moves em, .story-big em { font-style: normal; color: var(--signal); }
+.story-lead, .story-body { font-size: clamp(16px, 1.5vw, 20px); line-height: 1.5; color: var(--ink-2); max-width: 34em; margin: 0; }
+.story-quote { margin: var(--s-5) 0 0; padding: 0 0 0 var(--s-4); border-left: 2px solid var(--signal); color: var(--ink); font-size: var(--fs-3); line-height: 1.4; max-width: 30em; }
+.story-quote cite { display: block; margin-top: var(--s-2); font-style: normal; font-size: var(--fs-label); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.story-cta { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+.story-cta .btn { padding: 12px 20px; font-size: 12px; }
+.story-figure { margin: 0; }
+.story-figure .board-wrap, .story-board { max-width: 440px; width: 100%; }
+.story-figure figcaption { margin-top: var(--s-3); color: var(--ink-2); font-size: var(--fs-1); }
+.story-figure figcaption b { color: var(--signal); font-size: var(--fs-4); font-variant-numeric: tabular-nums; margin-right: 4px; }
+.story-src { font-size: var(--fs-label); color: var(--ink-3); margin: var(--s-6) 0 0; max-width: 52em; line-height: 1.6; }
+.story-count { list-style: none; padding: 0; margin: var(--s-3) 0 0; display: grid; gap: var(--s-4); }
+.story-count li { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 6px; }   /* number, then its bar, then the words: nothing can overlap */
+.story-count b { font-size: clamp(26px, 3.6vw, 52px); font-weight: var(--fw-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.story-count i { display: block; height: 10px; background: var(--ink); width: 0; transition: width 1.4s cubic-bezier(.2, .8, .2, 1); }
+.story-grow .story-count i { width: calc(var(--w) * 100%); }
+.story-count span { color: var(--ink-2); font-size: var(--fs-1); }
+.story-big { margin: 0; font-size: clamp(26px, 3.6vw, 52px); font-weight: var(--fw-display); letter-spacing: -.03em; line-height: 1.1; }
+.story-big sup { font-size: .5em; vertical-align: .9em; line-height: 0; }
+.story-heat-big { max-width: 480px; width: 100%; }
+.story-filter { flex-wrap: wrap; gap: 6px; margin-top: var(--s-4); }
+.story-filter .btn { padding: 6px 10px; margin-right: 0; }
+.story-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-5); }
+.story-chip { display: inline-flex; align-items: center; padding: 6px 14px; font: inherit; font-size: var(--fs-1); color: var(--ink-2); background: none; border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer; transition: background 150ms, color 150ms, border-color 150ms; }
+.story-chip.on { background: var(--ink); color: var(--story-bg); border-color: var(--ink); }
+@media (pointer: coarse) { .story-chip { min-height: var(--tap); } }
+.story-moves { font-family: var(--font-mono); font-size: var(--fs-2); color: var(--ink-2); margin-top: var(--s-4); min-height: 3.2em; }
+.story-time { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
+.story-time li { padding: var(--s-4) var(--s-4) 0 0; position: relative; }
+.story-time li::before { content: ""; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.story-time li:last-child::before { background: var(--signal); }
+.story-time b { display: block; font-size: clamp(20px, 2.2vw, 30px); font-weight: var(--fw-display); letter-spacing: -.02em; }
+.story-time span { display: block; color: var(--ink-2); font-size: var(--fs-1); line-height: 1.45; margin-top: 6px; }
+@media (max-width: 760px) {
+  .story-time { grid-template-columns: minmax(0, 1fr); border-top: 0; border-left: 1px solid var(--line-2); }
+  .story-time li { padding: 0 0 var(--s-5) var(--s-5); }
+  .story-time li::before { top: 6px; left: -5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-scene > * { opacity: 1; transform: none; transition: none; }
+  .story-count i { transition: none; }
+}
+
+/* immersive: the story home takes the whole screen; the sidebar becomes the phone's drawer, opened from a slim
+   bar in the story's colours (as in Chess Master, 2026-10-27). Set before the first paint by index.html. */
+html.immersive .app { grid-template-columns: minmax(0, 1fr); }
+html.immersive aside.mascot { display: none; }   /* no cat on the home page; it is back on every other page */
+html.immersive .sidebar { position: fixed; inset: 0 auto 0 0; width: min(var(--sidebar-w), 86vw); transform: translateX(-100%); transition: transform 200ms; z-index: 20; }
+html.immersive .sidebar.open { transform: translateX(0); box-shadow: 0 0 40px rgba(0, 0, 0, 0.2); }   /* shadow only when open, or it leaks onto the page edge */
+html.immersive .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 15; display: none; }
+html.immersive .scrim.open { display: block; }
+html.immersive .topbar { display: flex; align-items: center; gap: 10px; height: var(--bar-h); padding: 0 var(--main-pad-x); position: sticky; top: 0; z-index: 10; background: var(--story-bg); color: var(--story-ink); border-bottom: 1px solid var(--story-line); }
+html.immersive .topbar .brand { padding: 0; }
+html.immersive .topbar .icon-btn { color: inherit; background: none; }
+html.immersive .topbar .brand-text { color: inherit; }
+html.immersive .topbar .logo { background: var(--story-ink); }   /* the logo keeps its own red and white, on a cream tile */
+html.immersive .home-course { max-width: var(--home-w); margin-inline: auto; }   /* no sidebar beside it now: centred, a little wider */
+html.immersive #course { scroll-margin-top: calc(var(--bar-h) + var(--s-6)); }   /* landing on the cards: the heading clears the sticky bar */

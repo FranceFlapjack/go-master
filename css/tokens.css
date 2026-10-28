@@ -11,7 +11,7 @@
   --surface-2: #f5f5f5;
   --ink: #111111;
   --ink-2: #555555;
-  --ink-3: #aaaaaa;
+  --ink-3: #767676;   /* darkened 2026-10-28 with Chess Master: the old #aaa failed contrast on white */
   --line: #e6e6e6;
   --line-2: #cccccc;
 
@@ -35,6 +35,25 @@
   --bubble-fallback: #ffffff;     /* where backdrop-filter is not supported */
   --bubble-gap: 8px;              /* space between the logo and the bubble */
   --bubble-anim: 180ms;
+
+  /* signal: the ONE highlight, for "look here" — the hot end of a heatmap, a story highlight. Never for a wrong
+     answer (that is --bad). Brass gold, so it reads on the dark burgundy story and beside the red accent (2026-10-28). */
+  --signal: #e0a23a;
+
+  /* the story: the entry page's dark ground in the brand red, cream ink. A .story block re-points the ordinary
+     tokens at these, so buttons, cards and boards inside it need no styles of their own. */
+  --story-bg: #2a0507;
+  --story-ink: #f6f1e7;
+  --story-dim: rgba(246, 241, 231, 0.72);
+  --story-line: rgba(246, 241, 231, 0.16);
+
+  /* heatmaps: a point's share of the hottest point, mixed from cold to hot */
+  --heat-cold: #f3ead8;
+  --heat-hot: var(--signal);
+
+  /* the track and tool cards (flipCard() in js/app.js): kaya squares, alternate ones a shade darker */
+  --flip-wood: var(--gb-wood);
+  --flip-wood-2: #dcbc78;
 
   /* the cat in the box — hints and tips (js/mascot.js), the same values as Chess and Poker Master:
      always in the corner and small; it meows and waits to be clicked; a small bubble with a light line. */
@@ -85,6 +104,13 @@
   --fs-4: 22px;
   --fs-5: 28px;
   --lh: 1.6;
+  --fs-label: 11px;                         /* small uppercase labels: the smallest size text may be */
+  --fs-title: clamp(28px, 3.2vw, 40px);     /* a page's own title (lesson, Play, Review): the display style, one step down */
+  --fs-display: clamp(44px, 8vw, 120px);    /* the story's headline */
+  --fs-display-2: clamp(32px, 5vw, 72px);   /* a chapter headline, a big number */
+  --fw-display: 900;
+  --track-display: -0.035em;
+  --lh-display: 0.95;
   --measure: 640px;
   --track: 0.1em;   /* letter-spacing for uppercase labels */
 
@@ -100,6 +126,11 @@
   --radius: 0;
   --radius-lg: 0;
   --sidebar-w: 260px;
+  --main-pad-y: var(--s-8);   /* the main column's padding; a full-bleed block cancels exactly this */
+  --main-pad-x: var(--s-7);
+  --tap: 44px;                /* the smallest tap target on a touch screen */
+  --bar-h: 44px;              /* the slim top bar (phones, and the full-screen home): one tap target tall */
+  --home-w: 1080px;           /* the home's content width: the story's scenes and the course line up on it */
   --page-w: 900px;
 
   /* activity grid levels: paper to theme red */

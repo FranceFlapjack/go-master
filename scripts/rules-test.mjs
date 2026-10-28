@@ -159,8 +159,6 @@ ok(g9().legalMoves().length === 81, '81 legal moves on an empty 9×9')
     ok(w.status === 'alive' && b.status === 'alive', `seki: neither side can capture the other (white ${w.status}, black ${b.status})`) }
 }
 
-console.log(fails ? `\n${fails} failure(s)` : '\nall rules checks passed')
-process.exit(fails ? 1 : 0)
 
 // SGF variations: one line through the tree by choice
 { const text = '(;GM[1]SZ[9];B[ee];W[de](;B[ed]C[main];W[df])(;B[gg]C[side])(;B[cc]))'
@@ -170,5 +168,27 @@ process.exit(fails ? 1 : 0)
   const a = replayLine(root, 9, 7.5).moves, b = replayLine(root, 9, 7.5, new Map([[main[2], 1]])).moves
   ok(coordName(a[3].point, 9) === 'E6' && a[3].comment === 'main' && a[2].variations === 3, 'main line: E6 with 3 variations at the branching node')
   ok(coordName(b[3].point, 9) === 'G3' && b[3].comment === 'side' && b.length === 4, 'the side line: G3, and the line ends there')
-  ok(loadSgf(text).moves.length === 5 && loadSgf(text, new Map([[main[2], 2]])).moves.length === 4, 'loadSgf follows the main line by default and a choice map when given')
+  ok(loadSgf(text).moves.length === 5, 'loadSgf follows the main line (a choice map keys nodes of its own parse, so only replayLine on a kept tree can take one)')
   const clamp = lineOf(root, new Map([[main[2], 9]])); ok(clamp.length === 4 && coordName(replayLine(root, 9, 7.5, new Map([[main[2], 9]])).moves[3].point, 9) === 'C7', 'an out-of-range choice clamps to the last variation') }
+
+// the home page's story (js/story.js): every number it states, checked here
+{ const { readFileSync } = await import('node:fs')
+  const { countByEngine, countFast } = await import('./legal-count.mjs')
+  const { liberties } = await import('../js/heatmap.js')
+  const src = readFileSync(new URL('../js/story.js', import.meta.url), 'utf8')
+  const legal = JSON.parse(src.match(/const LEGAL = (\[.*\])/)[1])
+  ok(countByEngine(1) === legal[0][1] && countByEngine(2) === legal[1][1] && countByEngine(3) === legal[2][1], `legal positions through the engine: 1×1 ${legal[0][1]}, 2×2 ${legal[1][1]}, 3×3 ${legal[2][1]}, as the story says`)
+  ok(countFast(3) === countByEngine(3), 'the flood fill that counts 4×4 agrees with the engine on 3×3')
+  ok(legal[3][1] === 24318165, '4×4 as counted by scripts/legal-count.mjs 4 (24,318,165; too slow for this test)')
+  const tally = n => liberties(n).reduce((t, v) => (t[v] = (t[v] || 0) + 1, t), {})
+  const t9 = tally(9), t19 = tally(19)
+  ok(t9[2] === 4 && t9[3] === 28 && t9[4] === 49 && t19[3] + t19[2] === 72, 'liberties map: 4 corners with 2, edges with 3, the rest 4; 72 edge points on 19×19, 32 on 9×9')
+  const L = Object.fromEntries([...src.matchAll(/(black|white|line): '([^']+)'/g)].map(m => [m[1], m[2]]))
+  const g = g9(); g.setup({ black: L.black.split(' ').map(s => P(g, s)), white: L.white.split(' ').map(s => P(g, s)) }); g.turn = BLACK
+  ok(canCapture(g, P(g, L.white)).captured, 'the story\'s ladder: the capture search says White cannot escape')
+  let last = null, legalAll = true
+  for (const s of L.line.split(' ')) { if (!g.isLegal(P(g, s), g.turn)) legalAll = false; last = g.play(P(g, s)) }
+  ok(legalAll && L.line.split(' ').length === 15 && last.color === BLACK && last.captured.length === 8, `the story's ladder: 15 legal moves, Black's last captures 8 stones (got ${last.captured.length})`) }
+
+console.log(fails ? `\n${fails} failure(s)` : '\nall rules checks passed')
+process.exit(fails ? 1 : 0)
