@@ -76,7 +76,7 @@ export function mountStory(el, { cta }) {
     <section class="story-scene story-split">
       <div>
         <p class="story-kicker">4 · Reading</p>
-        <h2 class="story-h">A ladder: fifteen moves, <em>all forced.</em></h2>
+        <h2 class="story-h">A ladder: fifteen moves, <em>and White never has a choice.</em></h2>
         <p class="story-body">Black plays atari; White’s only way out is to extend; the longer chain has two liberties, and Black plays atari again. The chain zigzags to the edge and dies there, <span id="story-ladder-n">eight</span> stones at once. Seeing that before the first atari is called reading — <a href="#/lesson/capturing/the-ladder">The ladder</a> is where the course teaches it.</p>
         <p class="story-moves" id="story-ladder-moves"></p>
       </div>
@@ -87,10 +87,10 @@ export function mountStory(el, { cta }) {
       <p class="story-kicker">5 · The story so far</p>
       <h2 class="story-h">Twenty-five centuries, five moments.</h2>
       <ol class="story-time">
-        <li><b>4th c. BCE</b><span>China: the Zuo Zhuan, the earliest written reference to the game.</span></li>
+        <li><b>4th c. BCE</b><span>China: the Zuo Zhuan, generally recognized as the earliest written reference to the game.</span></li>
         <li><b>1846</b><span>Shusaku plays the <a href="#/lesson/games/shusaku-ear-reddening-1846">ear-reddening move</a> against Gennan Inseki.</span></li>
         <li><b>1933</b><span>Go Seigen opens <a href="#/lesson/games/go-seigen-shusai-1933">3-3, 4-4, tengen</a> against Honinbo Shusai.</span></li>
-        <li><b>2016</b><span>Lee Sedol’s <a href="#/lesson/games/lee-sedol-alphago-2016">move 78</a> wins the one game AlphaGo lost in their match.</span></li>
+        <li><b>2016</b><span>Lee Sedol’s <a href="#/lesson/games/lee-sedol-alphago-2016">move 78</a> “turned the game around”: the one game AlphaGo lost in their match.</span></li>
         <li><b>Today</b><span>You. <a href="${cta.href}">${cta.today}</a>.</span></li>
       </ol>
       <p class="story-src">Sources: position counts from this site’s rules engine; liberties, footprints and the ladder computed on this page from the course’s own game records and lesson. History from Wikipedia, “Go (game)” (the 2,500 years and the Zuo Zhuan), “Go Seigen” and “AlphaGo versus Lee Sedol” (CC BY-SA). The quotation: Go Seigen, <cite>A Way of Play for the 21st Century</cite> (2008), via Wikiquote.</p>

@@ -16,7 +16,7 @@ export function heatmap(el, counts, size, { numbers = false, label = 'Heatmap' }
   counts.forEach((v, i) => {
     const x = i % size, y = Math.floor(i / size)
     cells += `<rect class="heat-sq" style="--v:${share(v).toFixed(3)}" x="${x + .06}" y="${y + .06}" width=".88" height=".88"><title>${name(i)}: ${v}</title></rect>`
-    if (numbers) cells += `<text class="heat-num" x="${x + .5}" y="${y + .5}">${v}</text>`
+    if (numbers) cells += `<text class="heat-num${share(v) > .55 ? ' hot' : ''}" x="${x + .5}" y="${y + .5}">${v}</text>`
   })
   const coords = [...Array(size)].map((_, i) => `<text class="heat-coord" x="${i + .5}" y="${size + .42}">${LETTERS[i]}</text><text class="heat-coord" x="-.4" y="${i + .5}">${size - i}</text>`).join('')
   el.innerHTML = `<svg class="heat" viewBox="-.8 0 ${size + .8} ${size + .8}" role="img" aria-label="${label}. Highest: ${hottest.slice(0, 3).join(', ')} (${max}).">${cells}${coords}</svg>`

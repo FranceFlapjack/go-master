@@ -182,7 +182,7 @@ button { font: inherit; color: inherit; }
 .flip-card .back p { margin: 0; flex: 1; font-size: var(--fs-2); line-height: 1.5; opacity: .9; }
 .flip-card .back .meta { font-size: var(--fs-label); letter-spacing: 0.1em; text-transform: uppercase; opacity: .75; }
 .flip-card .back .go { font-weight: 700; letter-spacing: 0.04em; }
-.flip-card:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+.flip-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }   /* not the gold: it is under 3:1 on white */
 @media (hover: hover) {
   .flip-card:hover .flip, .flip-card:focus-visible .flip { transform: rotateY(180deg); transition-delay: 60ms; }   /* the short delay: a pointer passing over does not set off a row of turns */
 }
@@ -581,6 +581,7 @@ svg.goban { display: block; width: 100%; height: 100%; user-select: none; -webki
 svg.heat { display: block; width: 100%; height: auto; }
 .heat-sq { fill: color-mix(in srgb, var(--heat-hot) calc(var(--v) * 100%), var(--heat-cold)); }
 .heat-num { font-size: .34px; font-weight: 700; fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-family: var(--font-sans); }
+.heat-num.hot { fill: var(--story-bg); }   /* dark digits on the gold end: cream on gold is about 2:1 */
 .heat-coord { font-size: .3px; fill: var(--ink-3); text-anchor: middle; dominant-baseline: central; font-family: var(--font-sans); }
 
 /* home: the course under the story */

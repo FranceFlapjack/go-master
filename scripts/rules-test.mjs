@@ -186,8 +186,15 @@ ok(g9().legalMoves().length === 81, '81 legal moves on an empty 9×9')
   const L = Object.fromEntries([...src.matchAll(/(black|white|line): '([^']+)'/g)].map(m => [m[1], m[2]]))
   const g = g9(); g.setup({ black: L.black.split(' ').map(s => P(g, s)), white: L.white.split(' ').map(s => P(g, s)) }); g.turn = BLACK
   ok(canCapture(g, P(g, L.white)).captured, 'the story\'s ladder: the capture search says White cannot escape')
-  let last = null, legalAll = true
-  for (const s of L.line.split(' ')) { if (!g.isLegal(P(g, s), g.turn)) legalAll = false; last = g.play(P(g, s)) }
+  let last = null, legalAll = true, forced = true, twoAfter = true
+  const seq = L.line.split(' '), chain = () => g.group(P(g, L.white))
+  seq.forEach((s, k) => {
+    if (!g.isLegal(P(g, s), g.turn)) legalAll = false
+    if (g.turn === WHITE) { const libs = [...chain().liberties]; if (libs.length !== 1 || libs[0] !== P(g, s)) forced = false }   // White's one liberty, and White plays it
+    last = g.play(P(g, s))
+    if (last.color === WHITE && chain().liberties.size !== (k === seq.length - 2 ? 1 : 2)) twoAfter = false   // the longer chain: two liberties, one at the edge
+  })
+  ok(forced && twoAfter, 'the story\'s ladder: every White move is the chain\'s only liberty, and each extension leaves two (one at the edge)')
   ok(legalAll && L.line.split(' ').length === 15 && last.color === BLACK && last.captured.length === 8, `the story's ladder: 15 legal moves, Black's last captures 8 stones (got ${last.captured.length})`) }
 
 console.log(fails ? `\n${fails} failure(s)` : '\nall rules checks passed')
