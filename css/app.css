@@ -667,6 +667,10 @@ html.immersive .topbar { display: flex; align-items: center; gap: 10px; height: 
 html.immersive .topbar .brand { padding: 0; }
 html.immersive .topbar .icon-btn { color: inherit; background: none; }
 html.immersive .topbar .brand-text { color: inherit; }
-html.immersive .topbar .logo { background: var(--story-ink); }   /* the logo keeps its own red and white, on a cream tile */
+/* on the dark bar the logo is drawn in cream, no tile (owner, 2026-10-31: the tile read as a white box): lines in
+   cream, the black stone dark with a cream rim, the white stone cream — black still reads dark, white light */
+html.immersive .topbar .logo-btn { color: var(--story-ink); }
+html.immersive .topbar .logo circle:first-of-type { fill: var(--story-bg); stroke: currentColor; }
+html.immersive .topbar .logo circle:last-of-type { fill: currentColor; stroke: none; }
 html.immersive .home-course { max-width: var(--home-w); margin-inline: auto; }   /* no sidebar beside it now: centred, a little wider */
 html.immersive #course { scroll-margin-top: calc(var(--bar-h) + var(--s-6)); }   /* landing on the cards: the heading clears the sticky bar */
