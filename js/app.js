@@ -51,6 +51,36 @@ async function boot() {
   paintCat(); cat.addEventListener('click', () => { mascot.enabled = !mascot.enabled })
   mascot.mount()   // the cat lives in its corner from the start, quiet until it has something to say
   document.addEventListener('mascot-toggle', paintCat)
+  // A course or tool card (or a button) grows into the title of the page it opens, as the page fades in — the
+  // same transition as Poker Master's. The browser's View Transitions; a plain jump where there are none, or
+  // where motion is reduced, or for a click meant for a new tab.
+  $('#main').addEventListener('click', e => {
+    // every way off the home into a lesson or a tool: the cards, the story's buttons, the Continue card
+    const a = e.target.closest('a[href^="#/lesson/"], a[href="#/play"], a[href="#/review"]')
+    if (!a || !document.documentElement.classList.contains('immersive')) return
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    const from = a.closest('.flip-card, .continue') || a   // what grows into the title: the whole card, or the button itself
+    from.style.viewTransitionName = 'opening'
+    // the title the reader sees on the card flies on its own into the page's h1, so the words stay words while the box grows
+    // (a turned card shows its back, whose title is the <b>)
+    const title = from.matches('.flip-card') ? from.querySelector(from.matches(':hover, :focus-visible') ? '.back b' : '.front h3') : from.querySelector('h3')
+    if (title) title.style.viewTransitionName = 'opening-title'
+    const named = () => [$('#main .lesson-head, #main .hero'), $('#main :is(.lesson-head, .hero) h1')]
+    const t = document.startViewTransition(async () => {
+      history.pushState(null, '', a.getAttribute('href'))   // pushState fires no hashchange, so the page is drawn once, here
+      await route()
+      const [head, h1] = named()
+      if (head) head.style.viewTransitionName = 'opening'
+      if (h1 && title) h1.style.viewTransitionName = 'opening-title'
+    })
+    // a tab drawing no frames (hidden, or a stalled browser) never starts the transition; skipping it still runs
+    // the update above, so the click always opens the page
+    const guard = setTimeout(() => t.skipTransition(), 1000)
+    t.updateCallbackDone.finally(() => clearTimeout(guard))
+    t.ready.catch(() => {})   // a skipped transition rejects `ready`; the page has still opened
+    t.finished.finally(() => named().forEach(el => { if (el) el.style.viewTransitionName = '' }))   // one name per page, or the next transition is skipped
+  })
   $('#menu').addEventListener('click', () => toggleSidebar())
   $('#scrim').addEventListener('click', () => toggleSidebar(false))
   document.addEventListener('pointerdown', () => sound.unlock(), { once: true })
