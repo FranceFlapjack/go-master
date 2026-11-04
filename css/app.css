@@ -71,6 +71,8 @@ button { font: inherit; color: inherit; }
 .brand .logo { width: 44px; height: 44px; margin: -6px 0 0 -6px; display: block; }
 .topbar .brand { flex-direction: row; align-items: center; gap: var(--s-3); }
 .topbar .brand .logo { width: 31px; height: 31px; margin: 0; }
+.topbar #menu { border: 0; margin-left: -8px; }   /* borderless, the icon on the content's left edge, as in Chess Master */
+.topbar #menu svg { width: 18px; height: 18px; }
 
 /* the family bubble: liquid glass just below the logo, its left edge on the logo's own left grid line */
 .brand .logo-wrap { position: relative; display: block; }
