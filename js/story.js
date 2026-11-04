@@ -54,7 +54,7 @@ export function mountStory(el, { cta }) {
     <section class="story-scene">
       <p class="story-kicker">Why it took so long</p>
       <p class="story-big">Chess fell to a computer in <em>1997.</em></p>
-      <p class="story-big">Go held out until <em>2016.</em></p>
+      <p class="story-big">Go’s top professionals held out until <em>2016.</em></p>
       <p class="story-body sd-gap">In chess a player chooses among about 35 moves a turn; in Go, about 250. Looking ahead multiplies those choices move after move, and seven times as many each turn soon becomes far too many to search. It took a program that learned from games — AlphaGo — and its games are in this course.</p>
     </section>
 
@@ -70,7 +70,7 @@ export function mountStory(el, { cta }) {
     <section class="story-scene">
       <h2 class="story-h">You already know the rule. <em>Now learn the game.</em></h2>
       <div class="story-cta"><a class="btn primary" href="${cta.href}">${cta.label}</a>${cta.secondary ? `<a class="btn" href="${cta.secondary.href}">${cta.secondary.label}</a>` : ''}</div>
-      <p class="story-src">Sources: Wikipedia, “Deep Blue versus Garry Kasparov” (1997), “Game complexity” (average branching factor: chess 35, Go 250), “AlphaGo versus Lee Sedol” (CC BY-SA). Game records from the course’s own files; the ladder is the one in the lesson <a href="#/lesson/capturing/the-ladder">The ladder</a>.</p>
+      <p class="story-src">Sources: Wikipedia, “Deep Blue versus Garry Kasparov” (1997), “Game complexity” (average branching factor: chess 35, Go 250), “AlphaGo” (2015, Fan Hui, 2-dan, the first professional beaten on a full board without handicap; 2016, the first 9-dan), “AlphaGo versus Lee Sedol” (CC BY-SA). Game records from the course’s own files; the ladder is the one in the lesson <a href="#/lesson/capturing/the-ladder">The ladder</a>.</p>
     </section>`
   const $ = s => el.querySelector(s)
   const timers = new Set(), boards = []

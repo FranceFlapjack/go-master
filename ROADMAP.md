@@ -26,6 +26,7 @@ Status: **Phase 0 scaffold, draft 1, 2026-09-13; *First steps* track complete th
 - ~~Variation navigation in the viewer~~ — done 2026-09-18 (a Variations row under the comment and "or …" buttons in the move list; keys 1–9 pick).
 - ~~Handicap placement helper~~ done 2026-09-14: fixed placement in the rules (`handicapPoints`), `handicap:` on fences, a selector on the Play page; free placement not offered.
 - ~~Mobile polish~~ — done 2026-09-18: at phone widths the turn, prompt and status sit above the board (feedback visible while tapping), the play page's turn and status too; buttons 40 px, viewer controls 44 px; the move list rows 32 px. No page scrolls sideways at 375 px (checked on the home page, a lesson with exercises, a game lesson and the play page).
+- ~~The story home~~ — chosen 2026-11-04 from four sketches: the reader plays first (capture, ladder, the ladder broken, move 37), then the course as flip cards; a card grows into the page it opens, as in Poker Master. Unpublished until the owner says merge.
 
 ## Phase 1 — Content
 Write the tracks in this order, one branch each, running both checkers on every commit:
