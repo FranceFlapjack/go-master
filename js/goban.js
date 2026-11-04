@@ -65,7 +65,9 @@ export class Goban {
     this.hit = el('rect', { class: 'hit', x: 0, y: 0, width: W, height: W, fill: 'transparent' }, svg)
     this.hit.addEventListener('pointermove', e => this._hover(e))
     this.hit.addEventListener('pointerleave', () => this.ghost.setAttribute('visibility', 'hidden'))
-    this.hit.addEventListener('pointerdown', e => this._input(e))
+    // on a touch screen a tap plays, not a touch: a swipe that starts on the board is a scroll (the browser cancels its click)
+    this.hit.addEventListener('pointerdown', e => { this._touch = e.pointerType === 'touch'; if (!this._touch) this._input(e) })
+    this.hit.addEventListener('click', e => { if (this._touch) this._input(e) })
     this.stones = new Map() // point → circle
     this.render()
     if (o.marks) for (const [type, pts] of Object.entries(o.marks)) for (const p of pts) this.mark(p, type)

@@ -173,16 +173,9 @@ ok(g9().legalMoves().length === 81, '81 legal moves on an empty 9×9')
 
 // the home page's story (js/story.js): every number it states, checked here
 { const { readFileSync } = await import('node:fs')
-  const { countByEngine, countFast } = await import('./legal-count.mjs')
-  const { liberties } = await import('../js/heatmap.js')
   const src = readFileSync(new URL('../js/story.js', import.meta.url), 'utf8')
-  const legal = JSON.parse(src.match(/const LEGAL = (\[.*\])/)[1])
-  ok(countByEngine(1) === legal[0][1] && countByEngine(2) === legal[1][1] && countByEngine(3) === legal[2][1], `legal positions through the engine: 1×1 ${legal[0][1]}, 2×2 ${legal[1][1]}, 3×3 ${legal[2][1]}, as the story says`)
-  ok(countFast(3) === countByEngine(3), 'the flood fill that counts 4×4 agrees with the engine on 3×3')
-  ok(legal[3][1] === 24318165, '4×4 as counted by scripts/legal-count.mjs 4 (24,318,165; too slow for this test)')
-  const tally = n => liberties(n).reduce((t, v) => (t[v] = (t[v] || 0) + 1, t), {})
-  const t9 = tally(9), t19 = tally(19)
-  ok(t9[2] === 4 && t9[3] === 28 && t9[4] === 49 && t19[3] + t19[2] === 72, 'liberties map: 4 corners with 2, edges with 3, the rest 4; 72 edge points on 19×19, 32 on 9×9')
+  const one = g9(); one.setup({ black: ['D5', 'E6', 'F5'].map(s => P(one, s)), white: [P(one, 'E5')] }); one.turn = BLACK
+  ok(src.includes("{ white: pts('E5'), black: pts('D5 E6 F5') }") && one.play(P(one, 'E4')).captured.length === 1, 'the story\'s first move: E4 captures the white stone')
   const L = Object.fromEntries([...src.matchAll(/(black|white|line): '([^']+)'/g)].map(m => [m[1], m[2]]))
   const g = g9(); g.setup({ black: L.black.split(' ').map(s => P(g, s)), white: L.white.split(' ').map(s => P(g, s)) }); g.turn = BLACK
   ok(canCapture(g, P(g, L.white)).captured, 'the story\'s ladder: the capture search says White cannot escape')
@@ -195,7 +188,18 @@ ok(g9().legalMoves().length === 81, '81 legal moves on an empty 9×9')
     if (last.color === WHITE && chain().liberties.size !== (k === seq.length - 2 ? 1 : 2)) twoAfter = false   // the longer chain: two liberties, one at the edge
   })
   ok(forced && twoAfter, 'the story\'s ladder: every White move is the chain\'s only liberty, and each extension leaves two (one at the edge)')
-  ok(legalAll && L.line.split(' ').length === 15 && last.color === BLACK && last.captured.length === 8, `the story's ladder: 15 legal moves, Black's last captures 8 stones (got ${last.captured.length})`) }
+  ok(legalAll && L.line.split(' ').length === 15 && last.color === BLACK && last.captured.length === 8, `the story's ladder: 15 legal moves, Black's last captures 8 stones (got ${last.captured.length})`)
+  const breaker = () => { const b = g9(); b.setup({ black: L.black.split(' ').map(s => P(b, s)), white: [P(b, L.white), P(b, 'B2')] }); b.turn = BLACK; return b }
+  const b = breaker(), brk = src.match(/BREAKER = '([^']+)'/)[1].split(' ')
+  let atari = true
+  brk.forEach(s => { if (!b.isLegal(P(b, s), b.turn)) atari = false; const r = b.play(P(b, s)); if (r.color === BLACK && b.group(P(b, L.white)).liberties.size !== 1) atari = false })
+  const joined = b.group(P(b, L.white))
+  ok(atari && joined.stones.has(P(b, 'B2')) && joined.liberties.size === 3, `the story's breaker: every Black move is atari, then the chain joins B2 with three liberties (got ${joined.liberties.size})`)
+  ok(!canCapture(b, P(b, L.white)).captured, 'the story\'s breaker: the chain cannot be caught once it has joined B2')
+  const fromE4 = breaker(), fromF5 = breaker(); fromE4.play(P(fromE4, 'E4')); fromF5.play(P(fromF5, 'F5'))
+  ok(!canEscape(fromE4, P(fromE4, L.white)).escaped && canEscape(fromF5, P(fromF5, L.white)).escaped, 'the story\'s breaker: chasing from E4 still works, from F5 it does not')
+  const m37 = loadSgf(readFileSync(new URL('../content/games/alphago-lee-sedol-2016-g2.sgf', import.meta.url), 'utf8')).moves[37]
+  ok(coordName(m37.point, 19) === 'P10' && m37.color === BLACK && src.includes('moves[37]') && src.includes('positions[36]'), 'the story\'s move 37 is Black at P10, on the fifth line') }
 
 console.log(fails ? `\n${fails} failure(s)` : '\nall rules checks passed')
 process.exit(fails ? 1 : 0)

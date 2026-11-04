@@ -577,12 +577,6 @@ svg.goban { display: block; width: 100%; height: 100%; user-select: none; -webki
   .icon-btn { min-width: var(--tap); }
 }
 
-/* heatmap (js/heatmap.js): a chart of the points, not a board */
-svg.heat { display: block; width: 100%; height: auto; }
-.heat-sq { fill: color-mix(in srgb, var(--heat-hot) calc(var(--v) * 100%), var(--heat-cold)); }
-.heat-num { font-size: .34px; font-weight: 700; fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-family: var(--font-sans); }
-.heat-num.hot { fill: var(--story-bg); }   /* dark digits on the gold end: cream on gold is about 2:1 */
-.heat-coord { font-size: .3px; fill: var(--ink-3); text-anchor: middle; dominant-baseline: central; font-family: var(--font-sans); }
 
 /* home: the course under the story */
 .home-course > h2 { font-size: var(--fs-5); font-weight: 800; letter-spacing: -0.01em; text-transform: none; color: var(--ink); margin: var(--s-7) 0 var(--s-4); }
@@ -591,12 +585,11 @@ svg.heat { display: block; width: 100%; height: auto; }
 @media (max-width: 760px) { .tool-row { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- the story (js/story.js): the home's dark entry. It re-points the ordinary tokens, so the
-   buttons, boards and heatmaps inside need no styles of their own. Every class is story-prefixed. */
+   buttons and boards inside need no styles of their own. Every class is story-prefixed. */
 .story {
   --bg: var(--story-bg); --surface: var(--story-bg); --ink: var(--story-ink); --ink-2: var(--story-dim); --ink-3: rgba(246, 241, 231, .55);
   --line: var(--story-line); --line-2: rgba(246, 241, 231, .32);
   --accent: var(--story-ink); --accent-ink: var(--story-bg); --accent-deep: #ffffff;
-  --heat-cold: rgba(246, 241, 231, .07);
   background: var(--bg); color: var(--ink);
   margin: calc(-1 * var(--main-pad-y)) calc(-1 * var(--main-pad-x)) var(--s-7);
 }
@@ -604,7 +597,10 @@ svg.heat { display: block; width: 100%; height: auto; }
 .story-scene { min-height: 88vh; padding: 10vh max(var(--main-pad-x), calc((100% - var(--home-w)) / 2)); display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
 .story-scene + .story-scene { border-top: 1px solid var(--line); }
 .story-split, .story-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 5vw; align-items: center; }
-@media (max-width: 900px) { .story-split, .story-hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) {
+  .story-split, .story-hero { grid-template-columns: minmax(0, 1fr); }
+  .story-split > .story-board { order: -1; }   /* the board first: the words that appear as you play must not push it from under your finger */
+}
 .story-scene > * { opacity: 0; transform: translateY(22px); transition: opacity .9s ease, transform .9s cubic-bezier(.2, .8, .2, 1); }
 .story-scene.story-in > * { opacity: 1; transform: none; }
 .story-in > :nth-child(2) { transition-delay: .1s; } .story-in > :nth-child(3) { transition-delay: .2s; } .story-in > :nth-child(4) { transition-delay: .3s; }
@@ -612,47 +608,26 @@ svg.heat { display: block; width: 100%; height: auto; }
 .story-title, .story-h { font-weight: var(--fw-display); letter-spacing: var(--track-display); line-height: var(--lh-display); text-transform: none; color: var(--ink); margin: 0 0 var(--s-5); }
 .story-title { font-size: clamp(40px, 5.2vw, 84px); }   /* shares the row with the board */
 .story-h { font-size: var(--fs-display-2); max-width: 15ch; }
-.story-title em, .story-h em, .story-moves em, .story-big em { font-style: normal; color: var(--signal); }
+.story-title em, .story-h em, .story-big em { font-style: normal; color: var(--signal); }
 .story-lead, .story-body { font-size: clamp(16px, 1.5vw, 20px); line-height: 1.5; color: var(--ink-2); max-width: 34em; margin: 0; }
-.story-quote { margin: var(--s-5) 0 0; padding: 0 0 0 var(--s-4); border-left: 2px solid var(--signal); color: var(--ink); font-size: var(--fs-3); line-height: 1.4; max-width: 30em; }
-.story-quote cite { display: block; margin-top: var(--s-2); font-style: normal; font-size: var(--fs-label); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
 .story-cta { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
 .story-cta .btn { padding: 12px 20px; font-size: 12px; }
 .story-figure { margin: 0; }
 .story-figure .board-wrap, .story-board { max-width: 440px; width: 100%; }
-.story-figure figcaption { margin-top: var(--s-3); color: var(--ink-2); font-size: var(--fs-1); }
-.story-figure figcaption b { color: var(--signal); font-size: var(--fs-4); font-variant-numeric: tabular-nums; margin-right: 4px; }
 .story-src { font-size: var(--fs-label); color: var(--ink-3); margin: var(--s-6) 0 0; max-width: 52em; line-height: 1.6; }
-.story-count { list-style: none; padding: 0; margin: var(--s-3) 0 0; display: grid; gap: var(--s-4); }
-.story-count li { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 6px; }   /* number, then its bar, then the words: nothing can overlap */
-.story-count b { font-size: clamp(26px, 3.6vw, 52px); font-weight: var(--fw-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.story-count i { display: block; height: 10px; background: var(--ink); width: 0; transition: width 1.4s cubic-bezier(.2, .8, .2, 1); }
-.story-grow .story-count i { width: calc(var(--w) * 100%); }
-.story-count span { color: var(--ink-2); font-size: var(--fs-1); }
 .story-big { margin: 0; font-size: clamp(26px, 3.6vw, 52px); font-weight: var(--fw-display); letter-spacing: -.03em; line-height: 1.1; }
-.story-big sup { font-size: .5em; vertical-align: .9em; line-height: 0; }
-.story-heat-big { max-width: 480px; width: 100%; }
-.story-filter { flex-wrap: wrap; gap: 6px; margin-top: var(--s-4); }
-.story-filter .btn { padding: 6px 10px; margin-right: 0; }
-.story-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-5); }
-.story-chip { display: inline-flex; align-items: center; padding: 6px 14px; font: inherit; font-size: var(--fs-1); color: var(--ink-2); background: none; border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer; transition: background 150ms, color 150ms, border-color 150ms; }
-.story-chip.on { background: var(--ink); color: var(--story-bg); border-color: var(--ink); }
-@media (pointer: coarse) { .story-chip { min-height: var(--tap); } }
-.story-moves { font-family: var(--font-mono); font-size: var(--fs-2); color: var(--ink-2); margin-top: var(--s-4); min-height: 3.2em; }
-.story-time { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
-.story-time li { padding: var(--s-4) var(--s-4) 0 0; position: relative; }
-.story-time li::before { content: ""; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
-.story-time li:last-child::before { background: var(--signal); }
-.story-time b { display: block; font-size: clamp(20px, 2.2vw, 30px); font-weight: var(--fw-display); letter-spacing: -.02em; }
-.story-time span { display: block; color: var(--ink-2); font-size: var(--fs-1); line-height: 1.45; margin-top: 6px; }
-@media (max-width: 760px) {
-  .story-time { grid-template-columns: minmax(0, 1fr); border-top: 0; border-left: 1px solid var(--line-2); }
-  .story-time li { padding: 0 0 var(--s-5) var(--s-5); }
-  .story-time li::before { top: 6px; left: -5px; }
-}
+.story-lead em { font-style: normal; color: var(--signal); }
+.sd-say { margin-top: var(--s-5); min-height: 3em; color: var(--ink); font-size: var(--fs-3); line-height: 1.4; max-width: 30em; }
+.sd-say b { color: var(--signal); }
+.sd-score { margin: 0; font-size: var(--fs-3); color: var(--ink-2); animation: sd-pop .6s cubic-bezier(.2, 1.4, .4, 1); }
+.sd-score b { display: block; font-size: clamp(56px, 8vw, 120px); font-weight: var(--fw-display); letter-spacing: -.04em; line-height: 1; color: var(--signal); }
+@keyframes sd-pop { from { transform: scale(.6); opacity: 0; } }
+.sd-gap { margin-top: var(--s-6); }
+#sd-37.dropped .stones .stone:last-child { animation: sd-glow 1.4s ease-in-out 4; }
+@keyframes sd-glow { 50% { filter: drop-shadow(0 0 6px var(--signal)) drop-shadow(0 0 14px var(--signal)); } }
 @media (prefers-reduced-motion: reduce) {
   .story-scene > * { opacity: 1; transform: none; transition: none; }
-  .story-count i { transition: none; }
+  .sd-score, #sd-37.dropped .stones .stone:last-child { animation: none; }
 }
 
 /* immersive: the story home takes the whole screen; the sidebar becomes the phone's drawer, opened from a slim

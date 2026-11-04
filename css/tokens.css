@@ -36,7 +36,7 @@
   --bubble-gap: 8px;              /* space between the logo and the bubble */
   --bubble-anim: 180ms;
 
-  /* signal: the ONE highlight, for "look here" — the hot end of a heatmap, a story highlight. Never for a wrong
+  /* signal: the ONE highlight, for "look here" — a story highlight. Never for a wrong
      answer (that is --bad). Brass gold, so it reads on the dark burgundy story and beside the red accent (2026-10-28). */
   --signal: #e0a23a;
 
@@ -47,9 +47,6 @@
   --story-dim: rgba(246, 241, 231, 0.72);
   --story-line: rgba(246, 241, 231, 0.16);
 
-  /* heatmaps: a point's share of the hottest point, mixed from cold to hot */
-  --heat-cold: #f3ead8;
-  --heat-hot: var(--signal);
 
   /* the track and tool cards (flipCard() in js/app.js): kaya squares, alternate ones a shade darker */
   --flip-wood: var(--gb-wood);

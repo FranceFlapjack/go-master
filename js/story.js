@@ -1,205 +1,138 @@
-// The home page's story: Go told in six short scenes on the dark brand ground, before the course. The same
-// redesign as Chess Master's story (2026-10-27), told with Go's own numbers: every fact is computed here, counted
-// by scripts/legal-count.mjs, or cited in the last scene's sources.
+// The home page's story, on the dark brand ground, before the course: the reader plays before reading anything.
+// One capture, a ladder chased to the edge, the same ladder broken by one stone, then why Go was the game computers
+// could not play, and AlphaGo's move 37 dropped on the real record (content/games/alphago-lee-sedol-2016-g2.sgf).
+// scripts/rules-test.mjs reads the positions and lines here and checks every claim made about them; the rest is
+// cited in the last scene's sources.
 //
-// Each scene rises in as it reaches the screen and only then starts its own animation; everything stops when the
-// page is left (the returned function), and reduced motion gets the finished pictures, still. Timers, never
-// requestAnimationFrame (this app's rule: animations finish in hidden tabs).
-import { Goban } from './goban.js'
-import { heatmap, liberties } from './heatmap.js'
+// Each scene rises in as it reaches the screen; everything stops when the page is left (the returned function).
+// Timers, never requestAnimationFrame (this app's rule: animations finish in hidden tabs).
+import { Goban, MARK } from './goban.js'
 import { loadSgf } from './sgf.js'
-import { BLACK, parseCoord } from './rules/go.js'
+import { BLACK, WHITE, parseCoord } from './rules/go.js'
 
-// legal positions (every chain has a liberty), counted by scripts/legal-count.mjs; rules-test checks 2×2 and 3×3
-const LEGAL = [[1, 1], [2, 57], [3, 12675], [4, 24318165]]
-const GAMES = [
-  ['gennan-shusaku-1846', 'Shusaku, 1846', 'the ear-reddening game (1846)'],
-  ['go-seigen-shusai-1933', 'Go Seigen, 1933', 'Go Seigen – Shusai (1933)'],
-  ['alphago-lee-sedol-2016-g2', '2016, game 2', 'AlphaGo – Lee Sedol, game 2 (2016)'],
-  ['lee-sedol-alphago-2016-g4', '2016, game 4', 'AlphaGo – Lee Sedol, game 4 (2016)'],
-]
-// the ladder of the lesson "The ladder" (content/lessons/capturing/the-ladder.md), read to the end there by the checker
+const G2 = 'content/games/alphago-lee-sedol-2016-g2.sgf'
+// the ladder of the lesson The ladder, read to the end by scripts/rules-test.mjs
 export const LADDER = { black: 'D5 E6 F4', white: 'E5', line: 'F5 E4 E3 D4 C4 D3 D2 C3 B3 C2 B2 C1 B1 D1 E1' }
-const pts = s => s.split(' ').map(c => parseCoord(c, 9))
+// the same ladder with a white stone at B2: the chain reaches C2, joins it and has three liberties
+export const BREAKER = 'F5 E4 E3 D4 C4 D3 D2 C3 B3 C2'
+const pts = (s, n = 9) => s ? s.split(' ').map(c => parseCoord(c, n)) : []
 
-/** `cta`: { href, label, today, secondary: { href, label } } — the hero's way in, decided by the app (start or continue). */
 export function mountStory(el, { cta }) {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  let dead = false
-  const timers = new Set()
-  const wait = ms => new Promise(r => { const t = setTimeout(() => { timers.delete(t); r() }, ms); timers.add(t) })
   el.className = 'story'
   el.innerHTML = `
     <section class="story-scene story-hero">
       <div class="story-copy">
-        <p class="story-kicker">A course built on real games</p>
-        <h1 class="story-title">361 points.<br>Two colours.<br><em>One rule: surround.</em></h1>
-        <p class="story-lead">Invented in China more than 2,500 years ago, and still played on the same empty grid. Scroll to see how it works, or start right now.</p>
-        <blockquote class="story-quote">“Becoming one stone stronger is the supreme enjoyment.”<cite>Go Seigen</cite></blockquote>
-        <div class="story-cta"><a class="btn primary" href="${cta.href}">${cta.label}</a>${cta.secondary ? `<a class="btn" href="${cta.secondary.href}">${cta.secondary.label}</a>` : ''}</div>
+        <p class="story-kicker">Go · lesson zero</p>
+        <h1 class="story-title">Your move.</h1>
+        <p class="story-lead">One rule before your first stone: <em>surround a stone, and it is yours.</em> The white stone has one empty point left beside it. Take it.</p>
+        <p class="sd-say" id="sd-say-1" aria-live="polite">Your turn: play on the board.</p>
       </div>
-      <figure class="story-figure"><div class="board-wrap" style="--board-size:9"><div class="board" id="story-first"></div></div><figcaption id="story-first-cap"><b>4</b> liberties</figcaption></figure>
+      <figure class="story-figure"><div class="board-wrap" style="--board-size:9"><div class="board" id="sd-one"></div></div></figure>
     </section>
 
     <section class="story-scene story-split">
       <div>
-        <p class="story-kicker">1 · Possibilities</p>
-        <h2 class="story-h">How many positions can a board hold?</h2>
-        <p class="story-big">On 19×19: about <em>2.08 × 10<sup>170</sup></em></p>
-        <p class="story-src">A position is legal when every chain of stones has at least one liberty. 1×1 to 4×4 are counted, not looked up: this site’s rules engine tries every way of filling the board (scripts/legal-count.mjs). The 19×19 figure is John Tromp’s exact count (2016), as given in Wikipedia, “Go and mathematics”.</p>
+        <p class="story-kicker">Now it runs</p>
+        <h2 class="story-h">One stone. <em>Chase it.</em></h2>
+        <p class="story-body">Put it in atari — one liberty left — and White will run. Keep pushing it toward the edge. The glowing point is your next move.</p>
+        <p class="sd-say" id="sd-say-2" aria-live="polite"></p>
+        <p class="sd-score" id="sd-score" hidden><b>8</b> stones, from one</p>
       </div>
-      <ol class="story-count">${LEGAL.map(([n, v]) =>
-        `<li><b data-n="${v}">${v.toLocaleString('en-US')}</b><i style="--w:${Math.max(.01, Math.log10(v) / Math.log10(LEGAL.at(-1)[1])).toFixed(3)}"></i><span>legal positions on a ${n}×${n} board</span></li>`).join('')}</ol>
+      <div class="board-wrap story-board" style="--board-size:9"><div class="board" id="sd-ladder"></div></div>
     </section>
 
     <section class="story-scene story-split">
       <div>
-        <p class="story-kicker">2 · Liberties</p>
-        <h2 class="story-h">The edge is a wall <em>you never built.</em></h2>
-        <p class="story-body" id="story-lib-text"></p>
-        <div class="seg story-filter" id="story-lib-size"><button class="btn on" data-n="9">9×9</button><button class="btn" data-n="19">19×19</button></div>
+        <p class="story-kicker">Read it first</p>
+        <h2 class="story-h">Same chase. <em>One stone waiting.</em></h2>
+        <p class="story-body">Everything as before, except a white stone at B2 (the triangle), far from the fight. Chase it again.</p>
+        <p class="sd-say" id="sd-say-3" aria-live="polite"></p>
       </div>
-      <div class="story-heat story-heat-big" id="story-lib"></div>
-    </section>
-
-    <section class="story-scene story-split">
-      <div>
-        <p class="story-kicker">3 · Footprints</p>
-        <h2 class="story-h">Where the masters <em>played.</em></h2>
-        <p class="story-body" id="story-foot-text"></p>
-        <div class="story-chips" id="story-foot-games"><button class="story-chip on" data-g="">All four</button>${GAMES.map(([id, name]) => `<button class="story-chip" data-g="${id}">${name}</button>`).join('')}</div>
-        <div class="seg story-filter" id="story-foot-kind"><button class="btn on" data-k="go">Where stones were played</button><button class="btn" data-k="fall">Where they were captured</button></div>
-      </div>
-      <div class="story-heat story-heat-big" id="story-foot"></div>
-    </section>
-
-    <section class="story-scene story-split">
-      <div>
-        <p class="story-kicker">4 · Reading</p>
-        <h2 class="story-h">A ladder: fifteen moves, <em>and White never has a choice.</em></h2>
-        <p class="story-body">Black plays atari; White’s only way out is to extend; the longer chain has two liberties, and Black plays atari again. The chain zigzags to the edge and dies there, <span id="story-ladder-n">eight</span> stones at once. Seeing that before the first atari is called reading — <a href="#/lesson/capturing/the-ladder">The ladder</a> is where the course teaches it.</p>
-        <p class="story-moves" id="story-ladder-moves"></p>
-      </div>
-      <div class="board-wrap story-board" style="--board-size:9"><div class="board" id="story-ladder"></div></div>
+      <div class="board-wrap story-board" style="--board-size:9"><div class="board" id="sd-breaker"></div></div>
     </section>
 
     <section class="story-scene">
-      <p class="story-kicker">5 · The story so far</p>
-      <h2 class="story-h">Twenty-five centuries, five moments.</h2>
-      <ol class="story-time">
-        <li><b>4th c. BCE</b><span>China: the Zuo Zhuan, generally recognized as the earliest written reference to the game.</span></li>
-        <li><b>1846</b><span>Shusaku plays the <a href="#/lesson/games/shusaku-ear-reddening-1846">ear-reddening move</a> against Gennan Inseki.</span></li>
-        <li><b>1933</b><span>Go Seigen opens <a href="#/lesson/games/go-seigen-shusai-1933">3-3, 4-4, tengen</a> against Honinbo Shusai.</span></li>
-        <li><b>2016</b><span>Lee Sedol’s <a href="#/lesson/games/lee-sedol-alphago-2016">move 78</a> “turned the game around”: the one game AlphaGo lost in their match.</span></li>
-        <li><b>Today</b><span>You. <a href="${cta.href}">${cta.today}</a>.</span></li>
-      </ol>
-      <p class="story-src">Sources: position counts from this site’s rules engine; liberties, footprints and the ladder computed on this page from the course’s own game records and lesson. History from Wikipedia, “Go (game)” (the 2,500 years and the Zuo Zhuan), “Go Seigen” and “AlphaGo versus Lee Sedol” (CC BY-SA). The quotation: Go Seigen, <cite>A Way of Play for the 21st Century</cite> (2008), via Wikiquote.</p>
+      <p class="story-kicker">Why it took so long</p>
+      <p class="story-big">Chess fell to a computer in <em>1997.</em></p>
+      <p class="story-big">Go held out until <em>2016.</em></p>
+      <p class="story-body sd-gap">In chess a player chooses among about 35 moves a turn; in Go, about 250. Looking ahead multiplies those choices move after move, and seven times as many each turn soon becomes far too many to search. It took a program that learned from games — AlphaGo — and its games are in this course.</p>
+    </section>
+
+    <section class="story-scene story-split">
+      <div>
+        <p class="story-kicker">Seoul, 2016 · AlphaGo – Lee Sedol, game 2</p>
+        <h2 class="story-h">Move 37. <em>Most professionals would not have considered it.</em></h2>
+        <p class="story-body">A shoulder hit on the fifth line. Michael Redmond, 9-dan, called it “creative” and “unique”, and Lee Sedol took an unusually long time to answer. AlphaGo won. Two games later he replied with a move of his own: <a href="#/lesson/games/lee-sedol-alphago-2016">move 78</a>, and the only game he won in the match.</p>
+      </div>
+      <div class="board-wrap story-board" style="--board-size:19"><div class="board" id="sd-37"></div></div>
+    </section>
+
+    <section class="story-scene">
+      <h2 class="story-h">You already know the rule. <em>Now learn the game.</em></h2>
+      <div class="story-cta"><a class="btn primary" href="${cta.href}">${cta.label}</a>${cta.secondary ? `<a class="btn" href="${cta.secondary.href}">${cta.secondary.label}</a>` : ''}</div>
+      <p class="story-src">Sources: Wikipedia, “Deep Blue versus Garry Kasparov” (1997), “Game complexity” (average branching factor: chess 35, Go 250), “AlphaGo versus Lee Sedol” (CC BY-SA). Game records from the course’s own files; the ladder is the one in the lesson <a href="#/lesson/capturing/the-ladder">The ladder</a>.</p>
     </section>`
   const $ = s => el.querySelector(s)
+  const timers = new Set(), boards = []
+  const later = (ms, f) => { const t = setTimeout(() => { timers.delete(t); f() }, ms); timers.add(t) }
 
-  // scenes rise in as they arrive, and start their own motion then
-  const starts = new Map()
+  // a board the reader plays Black on: only `want(p)` is accepted; anything else is taken back
+  const playable = (div, setup, want, done) => {
+    const b = new Goban(div, { size: 9, coordinates: false, ...setup, turn: BLACK }); boards.push(b)
+    b.judge = p => want(p)
+    b.enableInput(BLACK, rec => { if (want(rec.point)) done(rec, b); else later(450, () => b.undo({ silent: true })) })
+    return b
+  }
+
+  // 1: one capture
+  let miss = 0
+  const one = playable($('#sd-one'), { white: pts('E5'), black: pts('D5 E6 F5') }, p => p === parseCoord('E4', 9), rec => {
+    one.disableInput()
+    $('#sd-say-1').innerHTML = rec.captured.length ? '<b>Captured.</b> That is the whole rule. Scroll — the next one runs.' : ''
+  })
+  one.judge = p => { const ok = p === parseCoord('E4', 9); if (!ok && ++miss >= 2) one.mark(parseCoord('E4', 9), MARK.hint); if (!ok) $('#sd-say-1').textContent = 'Not there: the empty point that touches the white stone.'; return ok }
+
+  // 2 and 3: a chase, the reader playing every Black move (the glowing point) and White answering from `moves`;
+  // onEnd once the line runs out, whoever played its last move
+  const chase = (div, say, setup, moves, onEnd) => {
+    const line = moves.split(' ').map(c => parseCoord(c, 9))
+    let k = 0
+    const b = playable(div, setup, p => p === line[k], () => {
+      b.clearMarks(MARK.hint); b.disableInput()
+      if (++k >= line.length) return onEnd()
+      say.textContent = `Atari ${Math.ceil(k / 2)}. White runs…`
+      later(380, async () => {
+        await b.play(line[k])
+        if (++k >= line.length) return onEnd()
+        b.mark(line[k], MARK.hint); b.enableInput(BLACK, b.onMove)
+      })
+    })
+    b.mark(line[0], MARK.hint)
+  }
+  chase($('#sd-ladder'), $('#sd-say-2'), { black: pts(LADDER.black), white: pts(LADDER.white) }, LADDER.line, () => {
+    $('#sd-say-2').innerHTML = 'You chased one stone across the board and took the whole chain. Players call this a <b>ladder</b>.'
+    $('#sd-score').hidden = false
+  })
+  chase($('#sd-breaker'), $('#sd-say-3'), { black: pts(LADDER.black), white: pts(`${LADDER.white} B2`), marks: { tri: pts('B2') } }, BREAKER, () => {
+    $('#sd-say-3').innerHTML = '<b>It got away.</b> The chain reached the stone at B2, joined it, and now has three liberties: no more atari. One stone, placed far from the fight, broke the whole ladder. Strong players read this before the first move — here, chasing the other way, from E4, would still have worked.'
+  })
+
+  // 4: move 37, dropped when the scene arrives
+  const b37 = new Goban($('#sd-37'), { size: 19, coordinates: false }); boards.push(b37)
+  let g2 = null
+  fetch(G2).then(r => r.text()).then(loadSgf).then(g => {
+    g2 = g
+    const board = Array.from(g.positions[36].board)   // a typed array: no flatMap
+    b37.showPosition({ black: board.flatMap((v, p) => v === BLACK ? [p] : []), white: board.flatMap((v, p) => v === WHITE ? [p] : []), turn: BLACK })
+  })
+
+  const scenes = [...el.querySelectorAll('.story-scene')]
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return
     e.target.classList.add('story-in')
-    const go = starts.get(e.target); if (go) { starts.delete(e.target); go() }
-  }), { threshold: 0.2 })
-  const scenes = [...el.querySelectorAll('.story-scene')]
+    if (e.target.contains(b37.el) && g2 && !b37.dropped) { b37.dropped = true; later(900, async () => { await b37.play(g2.moves[37].point); $('#sd-37').classList.add('dropped') }) }
+  }), { threshold: 0.3 })
   scenes.forEach(s => io.observe(s))
-  const t0 = setTimeout(() => scenes[0].classList.add('story-in'), 30); timers.add(t0)   // the first screen never waits for the observer
-
-  // hero: a white stone, surrounded one black stone at a time — four liberties, three, two, one, captured
-  const first = new Goban($('#story-first'), { size: 9, coordinates: false, white: pts('E5') })
-  const cap = $('#story-first-cap'), AROUND = pts('D5 E6 F5 E4')
-  const libs = n => { cap.innerHTML = n ? `<b>${n}</b> ${n === 1 ? 'liberty: atari' : 'liberties'}` : '<b>0</b> liberties: captured' }
-  if (still) { first.showPosition({ white: pts('E5'), black: AROUND.slice(0, 3) }); libs(1) }
-  else starts.set(scenes[0], async () => {
-    while (!dead) {
-      await first.showPosition({ white: pts('E5') }); libs(4); await wait(1200)
-      for (let k = 0; k < 4 && !dead; k++) { await first.play(AROUND[k], { silent: true, color: BLACK }); libs(3 - k); await wait(k === 3 ? 2400 : 1100) }
-    }
-  })
-
-  // 1: count up to the exact numbers, the bars growing on a log scale
-  starts.set(scenes[1], () => {
-    scenes[1].classList.add('story-grow')
-    if (still) return
-    el.querySelectorAll('.story-count b').forEach((b, i) => {
-      const n = +b.dataset.n, begin = performance.now() + i * 300
-      const tick = setInterval(() => {
-        if (dead) return clearInterval(tick)
-        const p = Math.min(1, Math.max(0, (performance.now() - begin) / 1300))
-        b.textContent = Math.round(n * (1 - (1 - p) ** 3)).toLocaleString('en-US')
-        if (p === 1) clearInterval(tick)
-      }, 40)
-    })
-  })
-
-  // 2: the liberties of a lone stone on every point; the share of edge points is what changes with the board
-  const paintLib = n => {
-    const edge = 4 * (n - 1)
-    $('#story-lib-text').textContent = `A lone stone has 4 liberties in the open, 3 on the edge, 2 in a corner. The edge does part of the surrounding for whoever plays against it — which is why games begin in the corners. On ${n}×${n}, ${edge} of the ${n * n} points are on the edge: ${n === 9 ? 'nearly two in five' : 'one in five'}.`
-    heatmap($('#story-lib'), liberties(n), n, { numbers: n === 9, label: `Liberties of a lone stone on each point of a ${n}×${n} board` })
-  }
-  segment($('#story-lib-size'), 'data-n', v => paintLib(+v))
-  paintLib(9)
-
-  // 3: footprints of the four game records in the course: where stones were played, or captured
-  Promise.all(GAMES.map(([id]) => fetch(`content/games/${id}.sgf`).then(r => r.text()).then(loadSgf).catch(() => null))).then(loaded => {
-    if (dead) return
-    const games = Object.fromEntries(GAMES.map(([id], k) => [id, loaded[k]]).filter(([, g]) => g))
-    let pick = '', kind = 'go'
-    const draw = () => {
-      const list = pick ? [games[pick]].filter(Boolean) : Object.values(games)
-      // each point counts once per game, so a ko fought back and forth does not drown the rest of the map
-      const counts = new Array(361).fill(0)
-      let played = 0, lost = 0
-      for (const g of list) {
-        const here = new Set()
-        for (const m of g.moves) {
-          if (m.point != null) played++
-          lost += m.captured.length
-          for (const p of kind === 'go' ? (m.point != null ? [m.point] : []) : m.captured) here.add(p)
-        }
-        here.forEach(p => counts[p]++)
-      }
-      const touched = counts.filter(Boolean).length, all = counts.filter(v => v === list.length).length
-      const what = pick ? GAMES.find(x => x[0] === pick)[2] : `the ${['', 'one', 'two', 'three', 'four'][list.length] || list.length} games of this course`
-      $('#story-foot-text').textContent = kind === 'go'
-        ? (pick ? `${played} stones in ${what}, on ${touched} of the 361 points.` : `${played.toLocaleString('en-US')} stones in ${what}. The more of the four games put a stone on a point, the hotter it is: ${all} points were played in all four.`)
-        : (pick ? `${lost} stones captured in ${what}, on ${touched} points: where they stood when they were taken off.` : `${lost.toLocaleString('en-US')} stones captured in ${what}, by where they stood when they were taken off.`)
-      heatmap($('#story-foot'), counts, 19, { label: `${kind === 'go' ? 'Where stones were played' : 'Where stones were captured'}: ${what}` })
-    }
-    const chips = $('#story-foot-games')
-    chips.addEventListener('click', e => {
-      const b = e.target.closest('.story-chip'); if (!b) return
-      pick = b.dataset.g; chips.querySelectorAll('.story-chip').forEach(c => c.classList.toggle('on', c === b)); draw()
-    })
-    segment($('#story-foot-kind'), 'data-k', v => { kind = v; draw() })
-    draw()
-  })
-
-  // 4: the ladder, played out on the course's own board while the page is open
-  const ladder = new Goban($('#story-ladder'), { size: 9, coordinates: false, black: pts(LADDER.black), white: pts(LADDER.white), turn: BLACK })
-  const line = LADDER.line.split(' '), moves = $('#story-ladder-moves')
-  const shown = k => { moves.innerHTML = line.slice(0, k).map((c, i) => i === k - 1 ? `<em>${c}</em>` : c).join(' ') }
-  const setup = () => ladder.showPosition({ black: pts(LADDER.black), white: pts(LADDER.white), turn: BLACK })
-  if (still) { line.forEach(c => ladder.game.play(parseCoord(c, 9))); ladder.render(); shown(line.length) }
-  else starts.set(scenes[4], async () => {
-    while (!dead) {
-      await setup(); shown(0); await wait(1000)
-      for (let k = 0; k < line.length; k++) { if (dead) return; await ladder.play(parseCoord(line[k], 9), { silent: true }); shown(k + 1); await wait(k === line.length - 1 ? 2800 : 650) }
-    }
-  })
-
-  return () => { dead = true; io.disconnect(); timers.forEach(clearTimeout); first.destroy(); ladder.destroy() }
+  later(30, () => scenes[0].classList.add('story-in'))
+  return () => { io.disconnect(); timers.forEach(clearTimeout); boards.forEach(b => b.destroy()) }
 }
-
-/** a row of .seg buttons: one is on; a click calls `set` with the button's attribute */
-function segment(box, attr, set) {
-  box.addEventListener('click', e => {
-    const b = e.target.closest(`[${attr}]`); if (!b) return
-    box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); set(b.getAttribute(attr))
-  })
-}
-
