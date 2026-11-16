@@ -199,6 +199,13 @@ ok(g9().legalMoves().length === 81, '81 legal moves on an empty 9×9')
   const fromE4 = breaker(), fromF5 = breaker(); fromE4.play(P(fromE4, 'E4')); fromF5.play(P(fromF5, 'F5'))
   ok(!canEscape(fromE4, P(fromE4, L.white)).escaped && canEscape(fromF5, P(fromF5, L.white)).escaped, 'the story\'s breaker: chasing from E4 still works, from F5 it does not')
   const m37 = loadSgf(readFileSync(new URL('../content/games/alphago-lee-sedol-2016-g2.sgf', import.meta.url), 'utf8')).moves[37]
+  // "Who won?": the finished board is scored by the same scorer the page uses
+  { const F = Object.fromEntries([...src.matchAll(/(blackStones|whiteStones): '([^']+)'/g)].map(m => [m[1], m[2]]))
+    const f = g9(); f.setup({ black: F.blackStones.split(' ').map(s => P(f, s)), white: F.whiteStones.split(' ').map(s => P(f, s)) })
+    const s = f.score(), all = [...F.blackStones.split(' '), ...F.whiteStones.split(' ')]
+    ok(s.black === 45 && s.white === 43.5 && s.winner === BLACK && s.margin === 1.5, `the story's finished game: Black 45, White 36 + 7.5 komi, Black by 1.5 (got ${s.black} / ${s.white})`)
+    ok(s.owner.every(v => v !== 0) && new Set(all).size === all.length, 'the story\'s finished game: every point belongs to one side, and no stone is listed twice')
+    ok(all.every(c => f.liberties(P(f, c)) >= 2), 'the story\'s finished game: no stone is in atari') }
   ok(coordName(m37.point, 19) === 'P10' && m37.color === BLACK && src.includes('moves[37]') && src.includes('positions[36]'), 'the story\'s move 37 is Black at P10, on the fifth line') }
 
 console.log(fails ? `\n${fails} failure(s)` : '\nall rules checks passed')

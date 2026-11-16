@@ -1,6 +1,6 @@
 // The home page's story, on the dark brand ground, before the course: the reader plays before reading anything.
 // One capture, a ladder chased to the edge, the same ladder broken by one stone, then why Go was the game computers
-// could not play, and AlphaGo's move 37 dropped on the real record (content/games/alphago-lee-sedol-2016-g2.sgf).
+// could not play — after a finished game the reader judges, because Go is won by surrounding, not capturing — and AlphaGo's move 37 dropped on the real record (content/games/alphago-lee-sedol-2016-g2.sgf).
 // scripts/rules-test.mjs reads the positions and lines here and checks every claim made about them; the rest is
 // cited in the last scene's sources.
 //
@@ -15,6 +15,10 @@ const G2 = 'content/games/alphago-lee-sedol-2016-g2.sgf'
 export const LADDER = { black: 'D5 E6 F4', white: 'E5', line: 'F5 E4 E3 D4 C4 D3 D2 C3 B3 C2 B2 C1 B1 D1 E1' }
 // the same ladder with a white stone at B2: the chain reaches C2, joins it and has three liberties
 export const BREAKER = 'F5 E4 E3 D4 C4 D3 D2 C3 B3 C2'
+// a finished game for "Who won?": two walls and a few stones behind them, composed. scripts/rules-test.mjs scores it
+// (Black 45, White 36, so Black by 1.5 after komi) and checks that no point is neutral and no stone is in atari.
+// The keys are not `black`/`white`: the test finds the ladder above by those names.
+export const FINISHED = { blackStones: 'E1 E2 D3 D4 E5 F6 F7 E8 E9 C3 B5 C7', whiteStones: 'F1 F2 E3 E4 F5 G6 G7 F8 F9 H3 H7' }
 const pts = (s, n = 9) => s ? s.split(' ').map(c => parseCoord(c, n)) : []
 
 export function mountStory(el, { cta }) {
@@ -49,6 +53,17 @@ export function mountStory(el, { cta }) {
         <p class="sd-say" id="sd-say-3" aria-live="polite"></p>
       </div>
       <div class="board-wrap story-board" style="--board-size:9"><div class="board" id="sd-breaker"></div></div>
+    </section>
+
+    <section class="story-scene story-split">
+      <div>
+        <p class="story-kicker">How you win</p>
+        <h2 class="story-h">Not by capturing. <em>By surrounding.</em></h2>
+        <p class="story-body">This game is over: both players have passed. Each side counts its stones and the empty points only it surrounds, and the bigger share of the board wins. Who has it?</p>
+        <div class="story-cta" id="sd-who"><button class="btn" type="button" data-who="${BLACK}">Black</button><button class="btn" type="button" data-who="${WHITE}">White</button></div>
+        <p class="sd-say" id="sd-say-4" aria-live="polite"></p>
+      </div>
+      <div class="board-wrap story-board" style="--board-size:9"><div class="board" id="sd-count"></div></div>
     </section>
 
     <section class="story-scene">
@@ -117,7 +132,17 @@ export function mountStory(el, { cta }) {
     $('#sd-say-3').innerHTML = '<b>It got away.</b> The chain reached the stone at B2, joined it, and now has three liberties: no more atari. One stone, placed far from the fight, broke the whole ladder. Strong players read this before the first move — here, chasing the other way, from E4, would still have worked.'
   })
 
-  // 4: move 37, dropped when the scene arrives
+  // 4: who won? The reader judges a finished board, then the app's own scorer paints and counts it
+  const fin = new Goban($('#sd-count'), { size: 9, coordinates: false, black: pts(FINISHED.blackStones), white: pts(FINISHED.whiteStones) }); boards.push(fin)
+  $('#sd-who').addEventListener('click', e => {
+    const b = e.target.closest('[data-who]'); if (!b || b.disabled) return
+    const s = fin.game.score(), name = c => c === BLACK ? 'Black' : 'White'
+    fin.paintTerritory(s.owner)
+    $('#sd-who').querySelectorAll('button').forEach(x => { x.disabled = true; x.classList.toggle('on', x === b) })
+    $('#sd-say-4').innerHTML = `${+b.dataset.who === s.winner ? '<b>Right.</b>' : '<b>Count again.</b>'} Black holds ${s.black} points of the board and White ${s.white - s.komi}. White also gets ${s.komi} for moving second, called komi, which makes ${s.white}. ${name(s.winner)} wins by ${Math.abs(s.margin)}.`
+  })
+
+  // 5: move 37, dropped when the scene arrives
   const b37 = new Goban($('#sd-37'), { size: 19, coordinates: false }); boards.push(b37)
   let g2 = null
   fetch(G2).then(r => r.text()).then(loadSgf).then(g => {

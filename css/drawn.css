@@ -149,6 +149,7 @@ details.more > summary:hover { color: var(--ink); text-decoration: underline; te
 .story-scene + .story-scene { border-top: 0; }
 .sd-say b { color: var(--ink); background: var(--moss); border-radius: 6px; padding: 0 .25em; }
 .story-hero .sd-say b { background: var(--surface); }   /* on the green stage the chip is white */
+#sd-who .btn.on { background: var(--ink); color: #fff; opacity: 1; }   /* the answer the reader gave stays marked once both buttons are spent */
 @media (max-width: 900px) { .story-hero { min-height: 0; } }
 
 /* ---------- the course: every card is a stone, white and black turn about, its title under it. The circle is Go's own shape ---------- */
