@@ -137,3 +137,36 @@
   --act-3: #983a3e;
   --act-4: #6f0b10;
 }
+
+/* ---------- Draft 3 — STONES (2026-11-16, a draft on branch redesign-draft, NOT approved) ----------
+   The series' drawn look, first built in Poker Master ("the drawn table") and then Chess Master ("Big pieces"), in
+   Go Master's own voice. What every Master shares: warm paper, one thick black line round flat colour, rounded
+   lettering, one bar and a drawer, pill buttons, the cat. What is Go's alone: the CIRCLE (course cards are black
+   and white stones), a MOSS-GREEN STAGE, and a vermilion SEAL for the thing to press.
+   The board is untouched: every --gb-* and --stone-* token above keeps its approved value.
+   This block re-points the tokens above; delete it, css/drawn.css and its <link> to get the old look back. */
+:root {
+  --paper: #fdf7ea; --paper-2: #f3ebd8;
+  --moss: #bfdc9f; --moss-deep: #7fb35a; --seal: #ef6a4c; --seal-deep: #c8401f;
+  --stroke: 2.5px;                      /* THE line */
+
+  --bg: var(--paper); --surface: #ffffff; --surface-2: var(--paper-2);
+  --ink: #1b1b1b; --ink-2: #4b4a45; --ink-3: #736f66; --line: #e4d9c0; --line-2: var(--ink);
+  --accent: var(--ink); --accent-ink: #ffffff; --accent-soft: #e9f3dc; --accent-deep: #000000;
+  --signal: var(--seal-deep);
+  --story-bg: var(--paper); --story-ink: var(--ink); --story-dim: var(--ink-2); --story-line: var(--line);
+  --good: #1c7a4c; --bad: #cf3a29; --warn: #8a6100;
+  --act-0: var(--paper-2); --act-1: #dcecc9; --act-2: var(--moss); --act-3: var(--moss-deep); --act-4: #4f8232;
+  --mascot-tip: var(--ink);
+
+  --font-display: "Arial Rounded MT Bold", ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Varela Round", "Avenir Next", -apple-system, sans-serif;
+  --font-sans: "Avenir Next", -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-2: 16px; --fs-prose: 17px;
+  --fs-title: clamp(36px, 5vw, 68px);
+  --fs-display: clamp(40px, 4.8vw, 72px); --fs-display-2: clamp(30px, 4vw, 54px);
+  --fw-display: 400; --track-display: -0.01em; --lh-display: 1; --measure: 680px;
+
+  --radius: 12px; --radius-lg: 20px;
+  --bar-h: 60px; --page-w: 980px; --main-pad-y: var(--s-7);
+}

@@ -1,0 +1,194 @@
+/* Draft 3 — STONES (2026-11-16, a draft on branch redesign-draft). The new design, on top of app.css.
+   Values are tokens in tokens.css (its Draft 3 block); this file is the shapes.
+
+   THE SERIES' PART (the same in every Master, first built in Poker Master's css/drawn.css): warm paper, one thick
+   black line round a flat colour, rounded lettering, pill buttons, one bar on every page with the curriculum in a
+   drawer. GO'S OWN PART: the circle — the course cards are black and white stones, and two stones sit on every
+   page's stage — the moss-green stage, and the vermilion seal for the thing to press. The goban itself, its wood
+   and its stones are the owner's approved ones and only gain the line round them.
+
+   shortcut: this is layered over app.css, so some rules here undo rules there. Once the owner approves the
+   draft, fold it into app.css and delete what it overrides; if they reject it, delete this file, its <link> and
+   the Draft 3 block in tokens.css.
+
+   Any rule here that app.css changes for phones is written inside a min-width query, or it would undo the phone
+   layout (it did, in Poker's draft). */
+
+/* ---------- ground and type ---------- */
+body { font-size: var(--fs-2); }
+::selection { background: var(--moss); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--moss-deep); outline-offset: 2px; }
+
+h1, h2, .story-title, .story-h, .story-big, .sd-score b, .home-course > h2, .flip-title, .brand-text, .btn, .continue h3, .lesson-nav a {
+  font-family: var(--font-display); font-weight: var(--fw-display); letter-spacing: var(--track-display); }
+h1 { line-height: var(--lh-display); }
+h2 { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.1; text-transform: none; color: var(--ink); margin-top: var(--s-7); margin-bottom: var(--s-4); }
+h3 { font-size: var(--fs-3); font-weight: 700; }
+strong { font-weight: 700; }
+.eyebrow { letter-spacing: 0.14em; color: var(--ink-2); }
+.small { font-size: 14px; }
+.lesson-body { font-size: var(--fs-prose); line-height: 1.7; }
+.lesson-body table { font-size: var(--fs-2); }
+
+/* ---------- buttons: a pill with the line round it; the one to press is the seal ---------- */
+.btn { border-radius: 999px; border: var(--stroke) solid var(--ink); background: var(--surface); padding: 8px 18px; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--ink);
+  transition: transform 120ms, background 120ms; }
+.btn:hover { border-color: var(--ink); color: var(--ink); background: var(--paper-2); transform: translateY(-2px); }
+.btn:active { transform: none; }
+.btn.primary { background: var(--seal); color: var(--ink); border-color: var(--ink); padding: 10px 24px; font-size: 16px; letter-spacing: 0; }
+.btn.primary:hover { background: #f48468; border-color: var(--ink); }
+.btn.quiet, .btn.quiet:hover { border-color: var(--ink); color: var(--ink); }
+.btn[disabled] { opacity: .45; transform: none; }
+.icon-btn { border-radius: 50%; width: 38px; height: 38px; border: var(--stroke) solid var(--ink); background: var(--surface); color: var(--ink); }
+.icon-btn:hover { color: var(--ink); border-color: var(--ink); background: var(--paper-2); }
+.story-cta .btn { padding: 12px 26px; font-size: 18px; }
+.seg { flex-wrap: wrap; gap: 6px; }
+.seg .btn { margin-right: 0; }
+.seg .btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.switch { flex: none; width: 40px; height: 22px; border-radius: 11px; border: 2px solid var(--ink); background: var(--surface); }
+.switch::after { top: 2px; left: 2px; background: var(--ink); }
+.switch[aria-checked="true"] { background: var(--moss); }
+.switch[aria-checked="true"]::after { transform: translateX(18px); }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
+
+/* ---------- the shell: one bar on every page; the curriculum waits in the drawer ---------- */
+html.immersive .topbar { gap: var(--s-3); padding: 0 var(--s-5); border-bottom: var(--stroke) solid var(--ink); }
+html.immersive .topbar .brand { font-size: 20px; letter-spacing: 0; text-transform: none; gap: 10px; }
+html.immersive .topbar .brand .logo { width: 32px; height: 32px; }
+html.immersive .topbar .logo circle:first-of-type { fill: var(--ink); stroke: none; }
+html.immersive .topbar .logo circle:last-of-type { fill: var(--seal); stroke: currentColor; }   /* the logo's corner stone takes the seal's colour; its lines stay black */
+html.immersive .topbar .icon-btn { border: 0; background: none; }
+.topnav { margin-left: auto; display: flex; align-items: center; gap: var(--s-1); }
+.topnav a { padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.topnav a:hover { background: var(--paper-2); }
+.topnav a.current { background: var(--ink); color: #fff; }
+@media (max-width: 760px) { .topnav { display: none; } html.immersive .topbar { padding: 0 var(--s-4); } }   /* the drawer carries the same places on a phone */
+
+html.immersive .sidebar { border-right: var(--stroke) solid var(--ink); width: min(300px, 86vw); }
+html.immersive .sidebar.open { box-shadow: none; }
+html.immersive .scrim { background: rgba(27, 27, 27, 0.35); }
+.sidebar .brand { font-size: 18px; letter-spacing: 0; text-transform: none; }
+.sidebar .brand small { font-family: var(--font-sans); font-size: 12px; letter-spacing: 0; }
+.nav-play, .sidebar-footer { border-color: var(--line); }
+.nav-play .name, .track-head .name { font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.nav-play:hover .name, .nav-play.current .name { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.nav-badge { background: var(--seal); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; }
+.track-head { border-radius: var(--radius); }
+.track-head:hover { background: var(--paper-2); }
+.track-head .bar { height: 6px; border-radius: 3px; background: var(--paper-2); }
+.track-head .bar i { background: var(--moss-deep); }
+.lesson-link { font-size: 14px; border-radius: var(--radius); }
+.lesson-link.current { color: var(--ink); font-weight: 700; background: var(--accent-soft); }
+.lesson-link .tick { border: 2px solid var(--ink); width: 14px; height: 14px; border-radius: 50%; }   /* a tick is a stone: empty, half, then black */
+.lesson-link.done .tick { background: var(--ink); border-color: var(--ink); }
+.lesson-link.done .tick::after { display: none; }
+.lesson-link.started .tick { border-color: var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+.activity-stats b { color: var(--ink); }
+.activity-grid i { border-radius: 50%; }
+.activity-grid i.today { outline: 2px solid var(--ink); }
+
+/* ---------- the page: a centred column under the stage ---------- */
+.main { overflow-x: clip; padding-bottom: 140px; }   /* the page's last row clears the cat in its corner */
+.page { margin-inline: auto; }
+/* a page's head is the stage: moss from edge to edge, the floor a black line, and two stones resting on it */
+.lesson-head, .review-page .hero { position: relative; isolation: isolate; max-width: none; margin: 0 0 var(--s-7); padding: var(--s-6) 0 var(--s-7); border: 0; }
+.lesson-head::before, .review-page .hero::before { content: ""; position: absolute; z-index: -1; top: calc(-1 * var(--main-pad-y)); bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+  background: var(--moss); border-bottom: var(--stroke) solid var(--ink); }
+.lesson-head::after, .review-page .hero::after { content: ""; position: absolute; right: 8px; bottom: 0; width: 168px; height: 96px; pointer-events: none;
+  background: radial-gradient(circle at 48px 48px, var(--ink) 0 47px, transparent 48px), radial-gradient(circle at 130px 60px, #fff 0 33px, var(--ink) 33.5px 36px, transparent 36.5px); }
+.lesson-head .eyebrow, .review-page .hero .eyebrow { color: var(--ink); }
+.lesson-head h1, .review-page .hero h1 { margin: var(--s-3) 0 var(--s-4); max-width: calc(100% - 190px); text-wrap: balance; }
+.lesson-head .lede, .review-page .hero p { font-size: 19px; line-height: 1.5; color: var(--ink); max-width: min(34em, calc(100% - 190px)); margin: 0; }
+@media (max-width: 760px) {
+  .lesson-head, .review-page .hero { padding: var(--s-4) 0 var(--s-6); margin-bottom: var(--s-6); }
+  .lesson-head h1, .review-page .hero h1 { max-width: none; }
+  .lesson-head .lede, .review-page .hero p { font-size: 17px; max-width: none; padding-right: 96px; }
+  .lesson-head::after, .review-page .hero::after { right: 0; width: 92px; height: 52px; background: radial-gradient(circle at 26px 26px, var(--ink) 0 25px, transparent 26px), radial-gradient(circle at 71px 33px, #fff 0 17px, var(--ink) 17.5px 19.5px, transparent 20px); }
+}
+
+/* ---------- surfaces: white, with the line round them ---------- */
+.card { border: var(--stroke) solid var(--ink); border-radius: var(--radius-lg); background: var(--surface); }
+.game, .exercise { padding: var(--s-5); border: var(--stroke) solid var(--ink); border-radius: var(--radius-lg); background: var(--surface); }
+.exercise.solved { background: #eef7f0; }
+.board-wrap { border: var(--stroke) solid var(--ink); border-radius: 12px; overflow: hidden; }   /* the board keeps its wood, lines and stones; only the line round it is new */
+.callout { border: var(--stroke) solid var(--ink); background: var(--accent-soft); border-radius: var(--radius); padding: var(--s-3) var(--s-4); }
+blockquote { border-left: var(--stroke) solid var(--ink); }
+details.more { border-color: var(--ink); border-width: 2px 0 0; }
+details.more:last-of-type { border-bottom-width: 2px; }
+details.more > summary { font-family: var(--font-display); font-weight: var(--fw-display); font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+details.more > summary::before { width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 50%; color: var(--ink); font-size: 15px; font-family: var(--font-sans); }
+details.more[open] > summary::before { border-color: var(--ink); color: var(--ink); background: var(--seal); }
+details.more > summary:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lesson-nav { border-top: 0; gap: var(--s-4); }
+.lesson-nav > div { flex: 1 1 0; }
+.lesson-nav a { display: block; height: 100%; padding: var(--s-4) var(--s-5); border: var(--stroke) solid var(--ink); border-radius: var(--radius-lg); background: var(--surface); font-size: 20px; line-height: 1.2; color: var(--ink); transition: transform 120ms; }
+.lesson-nav a:hover { background: var(--accent-soft); transform: translateY(-2px); }
+.lesson-nav .eyebrow { font-family: var(--font-sans); margin-bottom: 6px; }
+.complete-row { font-size: var(--fs-2); border-color: var(--ink); border-width: 2px 0; }
+.complete-row.done .msg { color: var(--good); }
+.sources { border-top: 2px solid var(--ink); font-size: 13px; }
+.lesson-body th { border-bottom: 2px solid var(--ink); color: var(--ink); }
+.board-aside .photo { border: var(--stroke) solid var(--ink); border-radius: var(--radius); }   /* the portraits keep their old-film look inside the line */
+.prose .tip-cue { border: 2px solid var(--ink); color: var(--ink); }
+.prose .tip-cue:hover { background: var(--accent-soft); border-color: var(--ink); color: var(--ink); }
+.field select { border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; background: var(--surface); }
+.field select:focus { border-color: var(--ink); background: var(--accent-soft); }
+.review-progress { height: 10px; border: 2px solid var(--ink); border-radius: 6px; background: var(--surface); box-sizing: border-box; }
+.review-progress i { background: var(--moss-deep); }
+
+/* ---------- the home: the stage, then the story on paper ---------- */
+.story { --ink-3: #736f66; --line-2: var(--ink); --accent: var(--ink); --accent-ink: #ffffff; --accent-deep: #000000; }
+.story-kicker { letter-spacing: 0.14em; }
+.story-title em, .story-h em, .story-lead em {   /* a marker pulled under the words, not a second colour of ink */
+  color: inherit; background: linear-gradient(transparent 60%, var(--mark, var(--moss)) 60%, var(--mark, var(--moss)) 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .08em; }
+.story-hero { --mark: var(--seal); }   /* on the green stage the marker is the seal's red; on paper it is the stage's green */
+.story-big em { color: var(--seal-deep); }
+.story-hero { background: var(--moss); border-bottom: var(--stroke) solid var(--ink); min-height: min(88vh, 760px); }
+.story-hero .story-title { font-size: var(--fs-display); }
+.story-hero .story-kicker, .story-hero .story-lead { color: var(--ink); }
+.story-scene + .story-scene { border-top: 0; }
+.sd-say b { color: var(--ink); background: var(--moss); border-radius: 6px; padding: 0 .25em; }
+@media (max-width: 900px) { .story-hero { min-height: 0; } }
+
+/* ---------- the course: every card is a stone, white and black turn about, its title under it. The circle is Go's own shape ---------- */
+.home-course > h2 { font-size: clamp(28px, 3.4vw, 44px); margin: var(--s-8) 0 var(--s-5); }
+.continue { background: var(--accent-soft); }
+.continue h3 { font-size: 24px; }
+.flip-card { gap: var(--s-3); align-content: start; justify-items: center; }
+.flip-card .flip { width: 100%; }
+.flip-card .face { aspect-ratio: 1; min-height: 0; align-items: center; justify-content: center; text-align: center; padding: 13%; gap: 6px;
+  border: var(--stroke) solid var(--ink); border-radius: 50%; }
+.flip-card .front, .track-grid > :nth-child(odd) .front, .tool-row > :nth-child(odd) .front { background: var(--surface); color: var(--ink); }
+.track-grid > :nth-child(even) .front, .tool-row > :nth-child(even) .front { background: var(--ink); color: #fff; }
+.flip-card .front .eyebrow { color: inherit; opacity: .8; }
+.flip-motif { width: 58%; height: auto; aspect-ratio: 1; margin: 0; overflow: hidden; background: var(--gb-wood); border: 2px solid var(--ink); border-radius: 14%; box-sizing: border-box; }   /* the card's shape, on its own small piece of board */
+.track-grid > :nth-child(even) .flip-motif, .tool-row > :nth-child(even) .flip-motif { border-color: var(--gb-wood); }
+.flip-title { margin: 0; font-size: clamp(17px, 1.7vw, 22px); line-height: 1.1; text-align: center; text-wrap: balance; color: var(--ink); min-height: 2.2em; }   /* room for two lines under every stone, so a row stays level */
+.flip-card .back { background: var(--moss); color: var(--ink); }
+.flip-card .back p { flex: none; font-size: 13.5px; line-height: 1.35; opacity: 1; text-wrap: balance; }
+.flip-card .back .meta { opacity: 1; font-size: 10.5px; letter-spacing: .06em; }
+.flip-card .back .go { padding: 5px 16px; border: 2px solid var(--ink); border-radius: 999px; background: var(--seal); font-family: var(--font-display); font-weight: var(--fw-display); letter-spacing: 0; }
+.flip-card:focus-visible { outline: 3px solid var(--moss-deep); outline-offset: 4px; border-radius: 24px; }
+@media (min-width: 1001px) { .track-grid, .tool-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }   /* four stones to a row; three on a narrow window (app.css) */
+@media (min-width: 761px) and (max-width: 1000px) { .flip-card .back .meta { display: none; } }
+@media (max-width: 760px) {   /* phones: two stones to a row; a tap turns one over, a second tap opens it. The back is the description alone */
+  .track-grid, .tool-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-3); }
+  .flip-card .face { padding: 12%; gap: 3px; }
+  .flip-card .front .eyebrow { font-size: 10px; }
+  .flip-title { font-size: 16px; }
+  .flip-card .back p { font-size: 11px; line-height: 1.25; }
+  .flip-card .back .meta, .flip-card .back .go { display: none; }
+}
+
+/* ---------- the series welcome, in Go's colours. The shared files (js/welcome.js, css/welcome.css) are untouched
+   and stay identical across the series: this app only says what its colour, its ink and its lettering are ---------- */
+.wl { --accent: var(--moss); --wl-ink: var(--ink); --wl-word-weight: var(--fw-display); --wl-word-track: -0.02em; }
+.wl .wl-word { font-family: var(--font-display); }
+.wl .wl-master, .wl .wl-cue { font-weight: 700; }
+.wl .wl-cue i, .wl .wl-cue i::after { width: 3px; border-radius: 2px; }
+/* the 16-bit goban behind the word, on moss: black stones black, white stones white */
+.wl-pixel-stones .b { fill: var(--ink); opacity: .5; }
+.wl-pixel-stones .bh { fill: #ffffff; opacity: .25; }
+.wl-pixel-stones .w { fill: #ffffff; opacity: .85; }
+.wl-pixel-stones .wh { fill: var(--ink); opacity: .12; }
+.wl-pixel-cursor { fill: var(--seal-deep); opacity: 1; }

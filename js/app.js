@@ -39,11 +39,9 @@ async function boot() {
     logo.setAttribute('aria-label', 'Go Master: replay the welcome'); logo.removeAttribute('aria-haspopup')
     brand.addEventListener('click', e => { if (logo.contains(e.target)) { e.stopPropagation(); location.hash = '#/welcome' } }, true)
     // the name goes to the course cards (#/course); clicked while already there, it scrolls back to them
-    brand.querySelector('.brand-text').addEventListener('click', e => {
-      if (location.hash !== '#/course') return
-      e.preventDefault(); toggleSidebar(false); $('#course')?.scrollIntoView({ behavior: 'smooth' })
-    })
+    brand.querySelector('.brand-text').addEventListener('click', toCourse)
   })
+  $('.topnav [data-nav="course"]').addEventListener('click', toCourse)
   // the cat's own switch, beside the sound: hints and tips go inline when it is off
   const cat = $('#cat')
   cat.innerHTML = catHeadHTML(20)
@@ -54,17 +52,25 @@ async function boot() {
   // A course or tool card (or a button) grows into the title of the page it opens, as the page fades in — the
   // same transition as Poker Master's. The browser's View Transitions; a plain jump where there are none, or
   // where motion is reduced, or for a click meant for a new tab.
+  // touch (Draft 3, as in Poker and Chess Master): the first tap turns a card over, the second opens it. Capture
+  // phase, so it runs before the opening transition below
+  $('#main').addEventListener('click', e => {
+    if (!matchMedia('(hover: none)').matches) return
+    const card = e.target.closest('.flip-card')
+    document.querySelectorAll('.flip-card.turned').forEach(c => { if (c !== card) c.classList.remove('turned') })
+    if (card && !card.classList.contains('turned')) { e.preventDefault(); e.stopImmediatePropagation(); card.classList.add('turned') }
+  }, true)
   $('#main').addEventListener('click', e => {
     // every way off the home into a lesson or a tool: the cards, the story's buttons, the Continue card
     const a = e.target.closest('a[href^="#/lesson/"], a[href="#/play"], a[href="#/review"]')
-    if (!a || !document.documentElement.classList.contains('immersive')) return
+    if (!a || !document.documentElement.classList.contains('at-home')) return
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return
     e.preventDefault()
     const from = a.closest('.flip-card, .continue') || a   // what grows into the title: the whole card, or the button itself
     from.style.viewTransitionName = 'opening'
     // the title the reader sees on the card flies on its own into the page's h1, so the words stay words while the box grows
-    // (a turned card shows its back, whose title is the <b>)
-    const title = from.matches('.flip-card') ? from.querySelector(from.matches(':hover, :focus-visible') ? '.back b' : '.front h3') : from.querySelector('h3')
+    // (a stone's title sits under it, the same on both faces)
+    const title = from.querySelector('.flip-title, h3')
     if (title) title.style.viewTransitionName = 'opening-title'
     const named = () => [$('#main .lesson-head, #main .hero'), $('#main :is(.lesson-head, .hero) h1')]
     const t = document.startViewTransition(async () => {
@@ -123,6 +129,18 @@ function renderSidebar() {
   nav.querySelectorAll('.track-head').forEach(b => b.addEventListener('click', () => { const t = b.parentElement; t.classList.toggle('open'); b.setAttribute('aria-expanded', t.classList.contains('open')) }))
 }
 
+// the name and the bar's Course link go to the course cards (#/course); clicked while already there, they scroll back to them
+function toCourse(e) {
+  if (location.hash !== '#/course') return
+  e.preventDefault(); toggleSidebar(false); $('#course')?.scrollIntoView({ behavior: 'smooth' })
+}
+
+// the bar's link for the page you are on
+function markNav(hash) {
+  const here = hash.startsWith('#/play') ? 'play' : hash.startsWith('#/review') ? 'review' : 'course'   // a lesson is part of the course
+  document.querySelectorAll('.topnav a').forEach(a => { const on = a.dataset.nav === here; a.classList.toggle('current', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') })
+}
+
 function toggleSidebar(force) {
   const s = $('#sidebar'), open = force ?? !s.classList.contains('open')
   s.classList.toggle('open', open); $('#scrim').classList.toggle('open', open)
@@ -139,7 +157,8 @@ async function route() {
   const hash = location.hash || '#/'
   const main = $('#main')
   toggleSidebar(false)
-  document.documentElement.classList.remove('immersive')
+  markNav(hash)
+  document.documentElement.classList.remove('at-home')
   if (unmountPage) { unmountPage(); unmountPage = null }
   setActiveViewer(null) // the previous page's game viewer must not keep the arrow keys
   mascot.hide()         // a hint belongs to the page it was given on
@@ -154,12 +173,12 @@ async function route() {
   else window.scrollTo({ top: 0 })                         // the home (and the welcome) start at the top of the story
 }
 
-// A card that turns over (css .flip-card): a kaya square with the track's shape in stones and the title on the front,
-// the description on the back. Text arrives escaped.
+// A card that turns over (css .flip-card): a stone — white and black turn about — with the track's shape on a small
+// piece of board; the description on its back; its title under it, the same for both faces. Text arrives escaped.
 const flipCard = ({ href, label, motif, title, blurb, meta = '', go }) => `<a class="flip-card" href="${href}"><div class="flip">
-  <div class="face front"><span class="eyebrow">${label}</span>${drawMotif(motif)}<h3>${title}</h3></div>
-  <div class="face back"><b aria-hidden="true">${title}</b><p>${blurb}</p>${meta ? `<span class="meta">${meta}</span>` : ''}<span class="go">${go} →</span></div>
-</div></a>`
+  <div class="face front"><span class="eyebrow">${label}</span>${drawMotif(motif)}</div>
+  <div class="face back"><p>${blurb}</p>${meta ? `<span class="meta">${meta}</span>` : ''}<span class="go">${go}</span></div>
+</div><h3 class="flip-title">${title}</h3></a>`
 
 // Each card's shape, on a 5×5 corner of a board (x, y from the top left; `edge`: the sides that are the board's edge).
 // Decoration, not positions: nothing here is a claim about the game.
@@ -192,7 +211,7 @@ function drawMotif(id) {
 
 function showHome(main) {
   document.title = 'Go Master'
-  document.documentElement.classList.add('immersive')   // the story gets the whole screen; the sidebar waits behind the menu
+  document.documentElement.classList.add('at-home')   // the home: no cat, and the bar's Course link is the current one
   const lessons = allLessons()
   const last = progress.state.lastLesson && lessons.find(l => lessonId(l.track, l.slug) === progress.state.lastLesson)
   const next = lessons.find(l => l.ready && !progress.isLessonDone(lessonId(l.track, l.slug)))
@@ -207,6 +226,7 @@ function showHome(main) {
     <div class="page home-course" id="course">
       <h2>The course</h2>
       ${cont ? `<div class="card continue"><div><span class="eyebrow">${last && cont === last ? 'Continue' : 'Start here'}</span><h3>${esc(cont.title)}</h3><div class="small">${esc(cont.trackTitle)}</div></div><a class="btn primary" href="#/lesson/${cont.track}/${cont.slug}">Open lesson</a></div>` : ''}
+      <p class="small flip-hint">Tap a stone to turn it over, then tap again to open it.</p>
       <div class="track-grid">
         ${visibleTracks().map((t, i) => {
           const ready = t.lessons.filter(l => l.ready).length

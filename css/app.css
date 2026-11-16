@@ -188,15 +188,9 @@ button { font: inherit; color: inherit; }
 @media (hover: hover) {
   .flip-card:hover .flip, .flip-card:focus-visible .flip { transform: rotateY(180deg); transition-delay: 60ms; }   /* the short delay: a pointer passing over does not set off a row of turns */
 }
-@media (hover: none) {   /* touch: nothing turns over; a short square (title beside the shape) with the description under it */
-  .flip-card .face { grid-area: auto; min-height: 0; padding: var(--s-4) var(--s-5); }
-  .flip-card .front { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-4); align-items: center; }
-  .flip-card .front .eyebrow { grid-area: 1 / 1; align-self: end; }
-  .flip-card .front h3 { grid-area: 2 / 1; align-self: start; }
-  .flip-motif { grid-area: 1 / 2 / 3 / 3; width: 76px; height: 76px; margin: 0; }
-  .flip-card .back { transform: none; }
-  .flip-card .back b { display: none; }
-}
+@media (hover: none) { .flip-card.turned .flip { transform: rotateY(180deg); } }   /* touch (Draft 3, as in Poker and Chess Master): a tap turns the card over, a second tap opens it (js/app.js) */
+.flip-hint { display: none; margin: 0 0 var(--s-4); }
+@media (hover: none) { .flip-hint { display: block; } }
 @media (prefers-reduced-motion: reduce) { .flip-card .flip { transition: none; } }
 .switch-row { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-6) 0 var(--s-4); font-size: var(--fs-1); color: var(--ink-2); }
 .switch { position: relative; width: 34px; height: 18px; border-radius: 9px; background: var(--line-2); border: 0; cursor: pointer; padding: 0; transition: background 150ms; }
@@ -635,7 +629,7 @@ svg.goban { display: block; width: 100%; height: 100%; user-select: none; -webki
 /* immersive: the story home takes the whole screen; the sidebar becomes the phone's drawer, opened from a slim
    bar in the story's colours (as in Chess Master, 2026-10-27). Set before the first paint by index.html. */
 html.immersive .app { grid-template-columns: minmax(0, 1fr); }
-html.immersive aside.mascot { display: none; }   /* no cat on the home page; it is back on every other page */
+html.at-home aside.mascot { display: none; }   /* no cat on the home page; it is back on every other page */
 html.immersive .sidebar { position: fixed; inset: 0 auto 0 0; width: min(var(--sidebar-w), 86vw); transform: translateX(-100%); transition: transform 200ms; z-index: 20; }
 html.immersive .sidebar.open { transform: translateX(0); box-shadow: 0 0 40px rgba(0, 0, 0, 0.2); }   /* shadow only when open, or it leaks onto the page edge */
 html.immersive .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 15; display: none; }
