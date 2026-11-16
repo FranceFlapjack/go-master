@@ -102,7 +102,7 @@ html.immersive .scrim { background: rgba(27, 27, 27, 0.35); }
 @media (max-width: 760px) {
   .lesson-head, .review-page .hero { padding: var(--s-4) 0 var(--s-6); margin-bottom: var(--s-6); }
   .lesson-head h1, .review-page .hero h1 { max-width: none; }
-  .lesson-head .lede, .review-page .hero p { font-size: 17px; max-width: none; padding-right: 96px; }
+  .lesson-head .lede, .review-page .hero p { font-size: 17px; max-width: none; padding-right: 106px; }
   .lesson-head::after, .review-page .hero::after { right: 0; width: 92px; height: 52px; background: radial-gradient(circle at 26px 26px, var(--ink) 0 25px, transparent 26px), radial-gradient(circle at 71px 33px, #fff 0 17px, var(--ink) 17.5px 19.5px, transparent 20px); }
 }
 
@@ -148,6 +148,7 @@ details.more > summary:hover { color: var(--ink); text-decoration: underline; te
 .story-hero .story-kicker, .story-hero .story-lead { color: var(--ink); }
 .story-scene + .story-scene { border-top: 0; }
 .sd-say b { color: var(--ink); background: var(--moss); border-radius: 6px; padding: 0 .25em; }
+.story-hero .sd-say b { background: var(--surface); }   /* on the green stage the chip is white */
 @media (max-width: 900px) { .story-hero { min-height: 0; } }
 
 /* ---------- the course: every card is a stone, white and black turn about, its title under it. The circle is Go's own shape ---------- */
