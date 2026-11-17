@@ -143,7 +143,8 @@
    Go Master's own voice. What every Master shares: warm paper, one thick black line round flat colour, rounded
    lettering, one bar and a drawer, pill buttons, the cat. What is Go's alone: the CIRCLE (course cards are black
    and white stones), a MOSS-GREEN STAGE, and a vermilion SEAL for the thing to press.
-   The board is untouched: every --gb-* and --stone-* token above keeps its approved value.
+   The board's stones and wood are upsided's Hikaru set (owner's pick 2026-11-17, js/goban.js, vendor/stones/hikaru); the
+   --gb-* and --stone-* tokens above still colour the flat fallback, the ghost and the marks.
    This block re-points the tokens above; delete it, css/drawn.css and its <link> to get the old look back. */
 :root {
   --paper: #fdf7ea; --paper-2: #f3ebd8;

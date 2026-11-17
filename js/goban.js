@@ -6,6 +6,14 @@ import { progress } from './progress.js'
 export const MARK = { last: 'last', good: 'good', bad: 'bad', hint: 'hint', tri: 'tri', sq: 'sq', x: 'x' }
 const NS = 'http://www.w3.org/2000/svg'
 const U = 30 // one grid unit in viewBox units
+// Draft 3 (owner's pick, 2026-11-17): the stones and the wood are upsided's Hikaru set (vendor/stones/hikaru, MIT),
+// never redrawn. Each stone file is 31.33 × 33.93 units with the stone's body a circle of radius 14.54 centred at
+// (14.89, 14.89); the rest is its own shadow. Scaled so the body is the old 0.94U across and centred on the point,
+// so marks, labels, the hint ring and the hit test line up as before. Set WOOD to null to keep the flat kaya colour.
+const ART = 'vendor/stones/hikaru/', WOOD = ART + 'board.svg'
+const STONE = { k: 0.94 * U / 29.07, cx: 14.885, w: 31.334789, h: 33.933377 }
+const stoneAt = (x, y) => ({ x: x - STONE.cx * STONE.k, y: y - STONE.cx * STONE.k, width: STONE.w * STONE.k, height: STONE.h * STONE.k })
+const stoneArt = color => ART + (color === BLACK ? 'black_stone.svg' : 'white_stone.svg')
 
 function el(tag, attrs = {}, parent = null) {
   const e = document.createElementNS(NS, tag)
@@ -43,6 +51,7 @@ export class Goban {
     const svg = el('svg', { viewBox: `0 0 ${W} ${W}`, class: 'goban', role: 'img', 'aria-label': `${n}×${n} go board` }, this.el)
     this.svg = svg
     el('rect', { class: 'wood', x: 0, y: 0, width: W, height: W }, svg)
+    if (WOOD) el('image', { class: 'wood-art', href: WOOD, x: 0, y: 0, width: W, height: W, preserveAspectRatio: 'xMidYMid slice' }, svg)
     const grid = el('g', { class: 'grid' }, svg)
     for (let k = 0; k < n; k++) {
       const p = m + k * U
@@ -61,14 +70,14 @@ export class Goban {
     this.hintLayer = el('g', { class: 'hints' }, svg)
     this.stoneLayer = el('g', { class: 'stones' }, svg)
     this.markLayer = el('g', { class: 'marks' }, svg)
-    this.ghost = el('circle', { class: 'ghost', r: U * 0.47, visibility: 'hidden' }, svg)
+    this.ghost = el('image', { class: 'ghost', visibility: 'hidden' }, svg)
     this.hit = el('rect', { class: 'hit', x: 0, y: 0, width: W, height: W, fill: 'transparent' }, svg)
     this.hit.addEventListener('pointermove', e => this._hover(e))
     this.hit.addEventListener('pointerleave', () => this.ghost.setAttribute('visibility', 'hidden'))
     // on a touch screen a tap plays, not a touch: a swipe that starts on the board is a scroll (the browser cancels its click)
     this.hit.addEventListener('pointerdown', e => { this._touch = e.pointerType === 'touch'; if (!this._touch) this._input(e) })
     this.hit.addEventListener('click', e => { if (this._touch) this._input(e) })
-    this.stones = new Map() // point → circle
+    this.stones = new Map() // point → its stone (an <image>)
     this.render()
     if (o.marks) for (const [type, pts] of Object.entries(o.marks)) for (const p of pts) this.mark(p, type)
     if (o.labels) this.setLabels(o.labels)
@@ -96,7 +105,7 @@ export class Goban {
   }
   _addStone(i, color, animate = true) {
     const { x, y } = this._xy(i)
-    const c = el('circle', { class: `stone ${color === BLACK ? 'black' : 'white'}${animate ? ' appear' : ''}`, cx: x, cy: y, r: U * 0.47 }, this.stoneLayer)
+    const c = el('image', { class: `stone ${color === BLACK ? 'black' : 'white'}${animate ? ' appear' : ''}`, href: stoneArt(color), ...stoneAt(x, y), style: `transform-origin: ${x}px ${y}px` }, this.stoneLayer)
     this.stones.set(i, c)
     return c
   }
@@ -202,7 +211,8 @@ export class Goban {
     const p = this._pointAt(e)
     if (p == null || !this.game.check(p).ok) { this.ghost.setAttribute('visibility', 'hidden'); return }
     const { x, y } = this._xy(p)
-    this.ghost.setAttribute('cx', x); this.ghost.setAttribute('cy', y)
+    for (const [k, v] of Object.entries(stoneAt(x, y))) this.ghost.setAttribute(k, v)
+    this.ghost.setAttribute('href', stoneArt(this.game.turn))
     this.ghost.setAttribute('class', `ghost ${this.game.turn === BLACK ? 'black' : 'white'}`)
     this.ghost.setAttribute('visibility', 'visible')
   }
