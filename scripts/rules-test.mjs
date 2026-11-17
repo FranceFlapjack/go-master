@@ -205,7 +205,19 @@ ok(g9().legalMoves().length === 81, '81 legal moves on an empty 9×9')
     const s = f.score(), all = [...F.blackStones.split(' '), ...F.whiteStones.split(' ')]
     ok(s.black === 45 && s.white === 43.5 && s.winner === BLACK && s.margin === 1.5, `the story's finished game: Black 45, White 36 + 7.5 komi, Black by 1.5 (got ${s.black} / ${s.white})`)
     ok(s.owner.every(v => v !== 0) && new Set(all).size === all.length, 'the story\'s finished game: every point belongs to one side, and no stone is listed twice')
-    ok(all.every(c => f.liberties(P(f, c)) >= 2), 'the story\'s finished game: no stone is in atari') }
+    // and it really is over: one chain per side, neither can be caught, and no move leaves two chains in atari
+    const chains = list => new Set(list.map(c => [...f.group(P(f, c)).stones].sort()[0])).size
+    ok(chains(F.blackStones.split(' ')) === 1 && chains(F.whiteStones.split(' ')) === 1, 'the story\'s finished game: each side\'s wall is one chain')
+    const fresh = turn => { const h = g9(); h.setup({ black: F.blackStones.split(' ').map(c => P(h, c)), white: F.whiteStones.split(' ').map(c => P(h, c)) }); h.turn = turn; return h }
+    ok(!canCapture(fresh(WHITE), P(f, F.blackStones.split(' ')[0])).captured && !canCapture(fresh(BLACK), P(f, F.whiteStones.split(' ')[0])).captured, 'the story\'s finished game: neither wall can be captured')
+    let forks = []
+    for (let p = 0; p < 81; p++) for (const col of [BLACK, WHITE]) {
+      const h = fresh(col); if (h.board[p] !== EMPTY || !h.check(p).ok) continue
+      h.play(p); const seen = new Set(); let ones = 0
+      for (let q = 0; q < 81; q++) if (h.board[q] && h.board[q] !== col && !seen.has(q)) { const gr = h.group(q); gr.stones.forEach(x => seen.add(x)); if (gr.liberties.size === 1) ones++ }
+      if (ones >= 2) forks.push(coordName(p, 9))
+    }
+    ok(!forks.length, `the story's finished game: no move leaves two chains in atari (${forks.join(' ') || 'none'})`) }
   ok(coordName(m37.point, 19) === 'P10' && m37.color === BLACK && src.includes('moves[37]') && src.includes('positions[36]'), 'the story\'s move 37 is Black at P10, on the fifth line') }
 
 console.log(fails ? `\n${fails} failure(s)` : '\nall rules checks passed')

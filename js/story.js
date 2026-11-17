@@ -15,10 +15,11 @@ const G2 = 'content/games/alphago-lee-sedol-2016-g2.sgf'
 export const LADDER = { black: 'D5 E6 F4', white: 'E5', line: 'F5 E4 E3 D4 C4 D3 D2 C3 B3 C2 B2 C1 B1 D1 E1' }
 // the same ladder with a white stone at B2: the chain reaches C2, joins it and has three liberties
 export const BREAKER = 'F5 E4 E3 D4 C4 D3 D2 C3 B3 C2'
-// a finished game for "Who won?": two walls and a few stones behind them, composed. scripts/rules-test.mjs scores it
-// (Black 45, White 36, so Black by 1.5 after komi) and checks that no point is neutral and no stone is in atari.
-// The keys are not `black`/`white`: the test finds the ladder above by those names.
-export const FINISHED = { blackStones: 'E1 E2 D3 D4 E5 F6 F7 E8 E9 C3 B5 C7', whiteStones: 'F1 F2 E3 E4 F5 G6 G7 F8 F9 H3 H7' }
+// a finished game for "Who won?": two walls that meet along their whole length, composed. scripts/rules-test.mjs scores
+// it (Black 45, White 36, so Black by 1.5 after komi) and checks that it really is over: each wall is one chain, no
+// chain can be captured, no point is neutral, and no move leaves two chains in atari. (A first version had cuts in
+// it — a finished game must not.) The keys are not `black`/`white`: the test finds the ladder above by those names.
+export const FINISHED = { blackStones: 'E1 E2 E3 E4 F4 F5 E5 E6 D6 D7 D8 D9 E9', whiteStones: 'F1 F2 F3 G3 G4 G5 G6 F6 F7 E7 E8 F8 F9' }
 const pts = (s, n = 9) => s ? s.split(' ').map(c => parseCoord(c, n)) : []
 
 export function mountStory(el, { cta }) {
