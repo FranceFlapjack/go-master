@@ -159,6 +159,7 @@
   --good: #1c7a4c; --bad: #cf3a29; --warn: #8a6100;
   --act-0: var(--paper-2); --act-1: #dcecc9; --act-2: var(--moss); --act-3: var(--moss-deep); --act-4: #4f8232;
   --mascot-tip: var(--ink);
+  --gb-hint: rgba(239, 106, 76, 0.62);   /* the glowing point to play: the seal's red, strong enough to read on Hikaru's wood */
 
   --font-display: "Arial Rounded MT Bold", ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Varela Round", "Avenir Next", -apple-system, sans-serif;
   --font-sans: "Avenir Next", -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
