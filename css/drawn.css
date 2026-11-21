@@ -167,7 +167,8 @@ details.more > summary:hover { color: var(--ink); text-decoration: underline; te
   border: var(--stroke) solid var(--ink); border-radius: 50%; }
 .flip-card .front, .track-grid > :nth-child(odd) .front, .tool-row > :nth-child(odd) .front { background: var(--surface); color: var(--ink); }
 .track-grid > :nth-child(even) .front, .tool-row > :nth-child(even) .front { background: var(--ink); color: #fff; }
-.flip-card .front .eyebrow { color: inherit; opacity: .8; }
+.flip-card .front { position: relative; }
+.flip-card .front .eyebrow { position: absolute; top: 9%; left: 0; right: 0; color: inherit; opacity: .8; }   /* the label sits in the stone's top margin, out of the flow, so the little board is at the stone's exact centre */
 .flip-motif { width: 58%; height: auto; aspect-ratio: 1; margin: 0; overflow: hidden; background: var(--gb-wood); border: 2px solid var(--ink); border-radius: 14%; box-sizing: border-box; }   /* the card's shape, on its own small piece of board */
 .track-grid > :nth-child(even) .flip-motif, .tool-row > :nth-child(even) .flip-motif { border-color: var(--gb-wood); }
 .flip-title { margin: 0; font-size: clamp(17px, 1.7vw, 22px); line-height: 1.1; text-align: center; text-wrap: balance; color: var(--ink); min-height: 2.2em; }   /* room for two lines under every stone, so a row stays level */
