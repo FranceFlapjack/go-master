@@ -2,8 +2,9 @@
 // between them. The registry below is the whole configuration and is IDENTICAL in every app of the series:
 // adding a Master means adding one entry here and copying the file to the other apps. Nothing is fetched from
 // a sibling site, so the bubble cannot break when the other app is down, offline, or on another local port.
-// Links: on GitHub Pages the apps are siblings (`/chess-master/`, `/go-master/`), so `path` is relative to
-// this app's folder; on localhost each app has its own port, so `dev` is used instead.
+// Links: on Vercel (the main sites since 2026-12-04) each app has its own address, `site`; on GitHub Pages (kept as a
+// backup) the apps are siblings (`/chess-master/`, `/go-master/`), so `path` is relative to this app's folder, and a
+// reader stays on the host their progress is saved on; on localhost each app has its own port, so `dev` is used.
 // Progress is not shared: each app keeps its own storage prefix; this only navigates.
 // The bubble lists the OTHER apps (never the one you are in) and ends with a silhouette for the next Master, not yet named.
 
@@ -15,13 +16,13 @@ const LOGO_POKER = `<svg viewBox="-4 -4 40 40" aria-hidden="true" fill="none" st
 // Accents: a deeper shade of each app's colour since the drawn redesign (2026-11-21) — Chess's teal, Go's moss, Poker's
 // periwinkle — dark enough for a line logo on the glass (each at least 4.4:1 against white).
 export const FAMILY = [
-  { id: 'chess', name: 'Chess Master', accent: '#2f8576', path: '../chess-master/', dev: 'http://localhost:8000/', logo: LOGO_CHESS },
-  { id: 'go',    name: 'Go Master',    accent: '#4f8232', path: '../go-master/',    dev: 'http://localhost:8001/', logo: LOGO_GO },
-  { id: 'poker', name: 'Poker Master', accent: '#5a55d6', path: '../poker-master/', dev: 'http://localhost:8002/', logo: LOGO_POKER },
+  { id: 'chess', name: 'Chess Master', accent: '#2f8576', site: 'https://chessmaster-learn.vercel.app/', path: '../chess-master/', dev: 'http://localhost:8000/', logo: LOGO_CHESS },
+  { id: 'go',    name: 'Go Master',    accent: '#4f8232', site: 'https://gomaster-learn.vercel.app/',    path: '../go-master/',    dev: 'http://localhost:8001/', logo: LOGO_GO },
+  { id: 'poker', name: 'Poker Master', accent: '#5a55d6', site: 'https://pokermaster-learn.vercel.app/', path: '../poker-master/', dev: 'http://localhost:8002/', logo: LOGO_POKER },
 ]
 
 const isLocal = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
-export const hrefOf = app => (isLocal() ? app.dev : app.path)
+export const hrefOf = app => (isLocal() ? app.dev : location.hostname.endsWith('.vercel.app') ? app.site : app.path)
 
 /** Turn every `.brand` of the page into a switcher: the logo opens the bubble (hover, click, Enter); the name stays the link home. */
 export function mountFamily(selfId) {
